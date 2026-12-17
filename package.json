@@ -1,7 +1,7 @@
 {
   "name": "kapisma",
   "version": "1.0.0",
-  "description": "Sahne için açık kaynak eleme (bracket) oylama sistemi: istediğiniz sayıda aday, görsel ve video, telefondan kumanda, online seyirci oylaması.",
+  "description": "Open-source tournament bracket voting system for live events: any number of entries, image/video upload, phone remote, optional online audience voting. No dependencies.",
   "license": "MIT",
   "private": true,
   "scripts": {

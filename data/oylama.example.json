@@ -1,7 +1,8 @@
 {
+  "_readme": "TR: Bu dosyayı data/.oylama.json adıyla kopyalayıp doldurun (gizli, git'e girmez). EN: Copy to data/.oylama.json and fill in (secret, git-ignored).",
   "url": "https://BURAYA-PROJE-ID.supabase.co",
   "key": "sb_publishable_BURAYA_ANAHTAR",
-  "secret": "supabase/schema.sql içinde belirlediğiniz gizli anahtar",
-  "juryCode": "supabase/schema.sql içinde belirlediğiniz jüri kodu",
+  "secret": "supabase/schema.sql içindeki gizli anahtar / the secret key you set in supabase/schema.sql",
+  "juryCode": "supabase/schema.sql içindeki jüri kodu / the jury code you set in supabase/schema.sql",
   "page": "https://KULLANICI.github.io/kapisma/"
 }

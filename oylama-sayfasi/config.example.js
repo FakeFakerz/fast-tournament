@@ -1,9 +1,13 @@
-// Seyirci oylama sayfasının ayarları.
-// Bu dosyayı config.js adıyla kopyalayıp kendi Supabase bilgilerinizi yazın.
-// "publishable" anahtar tarayıcıda kullanılmak üzere herkese açık anahtardır; paylaşılabilir.
-// GİZLİ anahtarı (secret) buraya YAZMAYIN: o yalnızca sahne bilgisayarındaki data/.oylama.json dosyasında durur.
+// Seyirci oylama sayfasının ayarları / Audience voting page settings.
+//
+// TR: Bu dosyayı config.js adıyla kopyalayıp kendi Supabase bilgilerinizi yazın.
+//     "publishable" anahtar tarayıcıda kullanılmak üzere herkese açık anahtardır; paylaşılabilir.
+//     GİZLİ anahtarı (secret) buraya YAZMAYIN: o yalnızca sahne bilgisayarındaki data/.oylama.json dosyasında durur.
+// EN: Copy this file to config.js and fill in your Supabase details.
+//     The "publishable" key is meant to be public and used in browsers.
+//     NEVER put the secret key here: it lives only in data/.oylama.json on the stage computer.
 window.KAPISMA_OYLAMA = {
-  title: 'Kapışma', // sayfanın üstünde görünen etkinlik adı
-  supabaseUrl: 'https://BURAYA-PROJE-ID.supabase.co',
-  supabaseKey: 'sb_publishable_BURAYA_ANAHTAR',
+  title: 'Kapışma', // sayfanın üstünde görünen etkinlik adı / event name shown at the top
+  supabaseUrl: 'https://BURAYA-PROJE-ID.supabase.co', // https://<project-id>.supabase.co
+  supabaseKey: 'sb_publishable_BURAYA_ANAHTAR', // publishable key (Project Settings → API)
 };

@@ -1,74 +1,78 @@
 # Kapışma
 
-**Sahne için açık kaynak eleme (bracket) oylama sistemi.** Filmler, oyunlar, şarkılar, yemekler, projeler… ne isterseniz
-ikili eşleşmelerle yarıştırın: projeksiyonda büyük maç ekranı, kontrol paneli, telefondan kumanda ve isteğe bağlı
-online seyirci oylaması.
+🇬🇧 **English** · 🇹🇷 [Türkçe](README.tr.md)
 
-- **İstediğiniz sayıda aday** (2–256). Sayı 2'nin kuvveti değilse eksik yerler otomatik **bay** olur.
-- **Düzenleme sayfası:** aday ekleme, sürükleyerek sıralama, **görsel / video / logo yükleme**, medya kütüphanesi.
-- Maç ekranı, kazanan animasyonu, eleme ağacı, şampiyon ekranı (konfeti).
-- Kontrol paneli ve telefon kumandası; hepsi anında senkron.
-- Seyirci % + jüri oyu ile puanlama, sonuçları JSON/CSV dışa aktarma.
-- Derleme ve ek paket gerektirmez: HTML, CSS, sade JavaScript ve Node.js. İnternetsiz çalışır.
+**An open-source tournament bracket voting system for live events.** Pit movies, games, songs, dishes, projects…
+anything you like against each other in head-to-head matches: a big match screen on the projector, an operator
+control panel, a phone remote and optional online audience voting.
 
-> **English:** Kapışma is a self-hosted, dependency-free tournament bracket voting app for live events
-> (projector stage view, operator panel, phone remote, optional online audience voting via Supabase).
-> Any number of entries, image/video/logo upload from a built-in editor. The UI and docs are in Turkish.
-> Quick start: `node server.js` → open `http://localhost:3000/duzenle.html`.
+*"Kapışma" is Turkish for "showdown".*
 
-## Hızlı başlangıç
+- **Any number of entries** (2–256). If the count is not a power of two, the missing slots become **byes** automatically.
+- **Built-in editor:** add and reorder entries, **upload images / videos / logos**, drag & drop, media library.
+- Match screen, winner animation, bracket view, champion screen (with confetti).
+- Operator control panel and phone remote, all synced in real time.
+- Scoring with audience % + jury votes; export results as JSON / CSV.
+- No build step and no dependencies: HTML, CSS, plain JavaScript and Node.js. Works offline.
 
-Gerekli olan tek şey [Node.js](https://nodejs.org) (sürüm 18 ya da üstü).
+> **Note:** the user interface is currently in Turkish. See the [glossary](#ui-glossary) below for the
+> labels you will see on screen.
+
+## Quick start
+
+All you need is [Node.js](https://nodejs.org) (version 18 or newer).
 
 ```bash
-git clone https://github.com/KULLANICI/kapisma.git
+git clone https://github.com/Quill006/kapisma.git
 cd kapisma
 node server.js
 ```
 
-Windows'ta `baslat.bat`, macOS/Linux'ta `./baslat.sh` dosyasını çalıştırmanız da yeterli: sunucu başlar ve
-düzenleme sayfası açılır.
+On Windows you can double-click `baslat.bat`; on macOS / Linux run `./baslat.sh`. The server starts and the editor
+opens in your browser.
 
-| Sayfa | Adres | Ne işe yarar |
+| Page | Address | Purpose |
 | --- | --- | --- |
-| Düzenleme | <http://localhost:3000/duzenle.html> | Adaylar, görseller, videolar, eşleşmeler |
-| Sahne | <http://localhost:3000/> | Projeksiyona yansıtılan ekran |
-| Kontrol paneli | <http://localhost:3000/control.html> | Operatör ekranı (sahnede **C**) |
-| Telefon kumandası | sunucu penceresinde yazan adres, ör. `http://192.168.1.20:3000/kumanda.html` | Aynı Wi-Fi'den kumanda |
+| Editor | <http://localhost:3000/duzenle.html> | Entries, images, videos, pairings |
+| Stage | <http://localhost:3000/> | The screen shown on the projector |
+| Control panel | <http://localhost:3000/control.html> | Operator screen (press **C** on the stage) |
+| Phone remote | address printed by the server, e.g. `http://192.168.1.20:3000/kumanda.html` | Remote control over the same Wi-Fi |
 
-İlk açılışta depoyla gelen **örnek turnuva** ("En iyi meyve", 6 aday) yüklenir. Düzenleme sayfasında
-kendi adaylarınızı ekleyip **Kaydet**'e bastığınızda turnuvanız `data/tournament.json` olarak kaydedilir; örnek dosyaya
-dokunulmaz ve kendi turnuvanız git'e girmez.
+On first launch the bundled **example tournament** ("En iyi meyve" – *best fruit*, 6 entries) is loaded. When you add
+your own entries in the editor and press **Kaydet** (*Save*), your tournament is saved as `data/tournament.json`.
+The example file is never modified and your own tournament is never committed to git.
 
-## Turnuvayı kurmak (düzenleme sayfası)
+## Setting up a tournament (editor)
 
-1. **Etkinlik adını** yazın.
-2. **+ Aday ekle** ile aday ekleyin ya da görselleri/videoları sayfanın üstüne **sürükleyip bırakın**: her dosya yeni
-   bir aday olur, aday adı dosya adından gelir. Aynı adlı bir görsel ve video (`elma.jpg` + `elma.mp4`) tek adayda birleşir.
-3. Her adayın kartında:
-   - **Görsel** — sahnede ekranın yarısını kaplayan geniş görsel (en iyisi yatay, en az 1920 px, yazısız).
-     Dikey görseller için **Görseli kırpmadan göster**'i işaretleyin. **Odak** ile görselin hangi kısmının görüneceğini seçin.
-   - **Video** — varsa görselin üstünde sessiz döngüde oynar (mp4/H.264 ya da webm, 20–40 sn önerilir).
-   - **Logo** — şeffaf PNG; varsa sahnede adın yerine görünür. Koyu logolar için **Logoya beyaz kontur**.
-   - Her alanda **Yükle** (bilgisayardan), **Kütüphane** (daha önce yüklenenler), **Adres** (`https://...` ya da `media/...`),
-     **✕** (kaldır) düğmeleri var. Dosyayı doğrudan karta da bırakabilirsiniz.
-4. Kartları **sürükleyerek** ya da ↑ ↓ ile sıralayın. **Karıştır** rastgele sıra verir.
-   Eşleşmeler sıraya göre kurulur: 1. ile 2., 3. ile 4. aday karşılaşır. Sağdaki **Eşleşmeler** kutusu ilk turu,
-   bayları ve maç sayısını gösterir; her maça isteğe bağlı bir "ortak nokta" yazısı ekleyebilirsiniz.
-5. **Sahne görünümü** bölümünde etkinlik logosu, VS görseli, oylama QR kodu ve özel tur adları ayarlanır.
-6. **Kaydet.** Açık olan sahne, panel ve kumanda sayfaları kendiliğinden yenilenir.
-   Devam eden bir turnuvada adaylar değiştiyse sonuçların sıfırlanıp sıfırlanmayacağı sorulur.
+1. Enter the **event name** (*Etkinlik adı*).
+2. Add entries with **+ Aday ekle** (*add entry*), or **drag & drop** images / videos onto the page: every file becomes
+   a new entry named after the file. An image and a video with the same name (`apple.jpg` + `apple.mp4`) are merged
+   into one entry.
+3. On each entry card:
+   - **Görsel** (*image*) — a wide image that fills half of the stage (landscape, at least 1920 px wide, no text works best).
+     For portrait images tick **Görseli kırpmadan göster** (*show without cropping*). **Odak** (*focus*) picks which part of the image is visible.
+   - **Video** — plays muted and looped on top of the image (mp4/H.264 or webm, 20–40 s recommended).
+   - **Logo** — transparent PNG; shown instead of the name on stage. **Logoya beyaz kontur** adds a white outline for dark logos.
+   - Each slot has **Yükle** (*upload from your computer*), **Kütüphane** (*pick a previously uploaded file*),
+     **Adres** (*type a URL*: `https://...` or `media/...`) and **✕** (*remove*). You can also drop a file directly onto a card.
+4. Reorder cards by **dragging** them or with ↑ ↓. **Karıştır** shuffles them.
+   Pairings follow the order: entry 1 plays entry 2, entry 3 plays entry 4, and so on. The **Eşleşmeler** (*pairings*)
+   box shows the first round, the byes and the number of matches; you can give each match an optional subtitle.
+5. Under **Sahne görünümü** (*stage appearance*) you can set an event logo, a VS image, the voting QR code and custom round names.
+6. Press **Kaydet** (*Save*). Open stage, panel and remote pages reload automatically.
+   If a tournament is in progress and the entries changed, you are asked whether to reset the results.
 
-Yüklenen dosyalar `media/` klasörüne kaydedilir. Sunucu yalnızca bu bilgisayardan (ya da kumanda PIN'iyle) dosya ve
-turnuva kaydına izin verir.
+Uploaded files are stored in the `media/` folder. The server only accepts uploads and saves from the computer it runs on
+(or from devices that know the remote PIN).
 
-### Baylar
+### Byes
 
-Aday sayısı 2'nin kuvveti değilse (ör. 6, 10, 20) ağaç bir üst kuvvete tamamlanır ve bazı adaylar ilk turu
-**bay** geçer: rakipleri yoktur, doğrudan ikinci tura çıkarlar. Baylar ağaca eşit dağıtılır, sahnede gösterilmez ve
-gezinmede atlanır. Maç numaraları yalnızca oynanan maçları sayar; N aday her zaman N−1 maçta biter.
+If the number of entries is not a power of two (e.g. 6, 10, 20), the bracket is padded to the next power of two and
+some entries get a **bye** in the first round: they have no opponent and advance straight to round two. Byes are spread
+evenly across the bracket, are not shown on stage and are skipped when navigating. Match numbers only count matches
+that are actually played; N entries always finish in N−1 matches.
 
-| Aday | Maç | Bay | Tur |
+| Entries | Matches | Byes | Rounds |
 | --- | --- | --- | --- |
 | 6 | 5 | 2 | 3 |
 | 12 | 11 | 4 | 4 |
@@ -76,149 +80,175 @@ gezinmede atlanır. Maç numaraları yalnızca oynanan maçları sayar; N aday h
 | 64 | 63 | 0 | 6 |
 | 100 | 99 | 28 | 7 |
 
-## Sahne günü
+## On the day of the event
 
-1. Bilgisayarı projeksiyona bağlayıp ekranı **genişlet** modunda kullanın.
-2. `baslat.bat` (ya da `node server.js`) ile sunucuyu başlatın. Sahneyi projeksiyon ekranına taşıyıp **F** ile tam ekran yapın.
-3. **C** ile kontrol panelini açıp bilgisayar ekranında tutun. Panelin üstünde "Sahne bağlı", telefon adresi ve PIN görünür.
-4. Telefonda o adresi açıp PIN'i girin. Üstteki nokta yeşilse bağlantı tamam.
-5. Kontrol panelinden **Sonuçları dışa aktar** ile ara ara yedek alın.
+1. Connect the computer to the projector and use **extended** display mode.
+2. Start the server with `baslat.bat` (or `node server.js`). Move the stage window to the projector and press **F** for full screen.
+3. Press **C** to open the control panel and keep it on the laptop screen. Its header shows "Sahne bağlı" (*stage connected*),
+   the phone address and the PIN.
+4. Open that address on your phone and enter the PIN. A green dot means you are connected.
+5. Export results from the control panel from time to time as a backup.
 
-Sunucu kapanıp açılırsa turnuva kaldığı yerden devam eder (`data/.canli-durum.json`). PIN her açılışta değişir;
-sabit PIN için `PIN=1234 node server.js` (Windows: `set PIN=1234` sonra `node server.js`). Port için `PORT=8080`.
+If the server restarts, the tournament continues where it left off (`data/.canli-durum.json`). The PIN changes on every
+start; for a fixed PIN use `PIN=1234 node server.js` (Windows: `set PIN=1234` then `node server.js`). Use `PORT=8080`
+to change the port.
 
-**Telefon bağlanamıyorsa:** Windows Güvenlik Duvarı sorusunda **Özel ağlar**'a izin verin ve Wi-Fi ağını "Özel" yapın.
-Misafir Wi-Fi'leri cihazların birbirini görmesini engelleyebilir; o zaman telefonun erişim noktasını açıp bilgisayarı
-ona bağlayın.
+**Phone can't connect?** Allow Node.js on **private networks** when the Windows Firewall asks, and set your Wi-Fi to
+"Private". Guest Wi-Fi networks often block devices from seeing each other; in that case turn on your phone's hotspot
+and connect the laptop to it.
 
-### Klavye (sahne ya da panel penceresi seçiliyken)
+### Keyboard (stage or control panel window focused)
 
-| Tuş | İşlem |
+| Key | Action |
 | --- | --- |
-| ← / → | A'yı / B'yi kazanan olarak işaretle |
-| Boşluk / Enter | Sonraki maç (ağaç ekranındaysa maça dön) |
-| Backspace | Önceki maç |
-| U | Son işaretlemeyi geri al |
-| B | Eleme ağacı |
-| Q | Seyirci oylaması QR ekranı |
-| V | Oy sonucu girişi (Enter kaydet, Ctrl+Enter kaydet ve kazananı onayla, L canlı oyları al) |
-| M | Video sesi |
-| F | Tam ekran |
-| C | Kontrol panelini aç |
-| H | Kısayol yardımı |
+| ← / → | Mark A / B as the winner |
+| Space / Enter | Next match (returns to the match from the bracket view) |
+| Backspace | Previous match |
+| U | Undo the last result |
+| B | Bracket view |
+| Q | Audience voting QR screen |
+| V | Enter vote results (Enter save, Ctrl+Enter save and confirm winner, L fetch live votes) |
+| M | Video sound on/off |
+| F | Full screen |
+| C | Open the control panel |
+| H | Shortcut help |
 
-### Akış
+### Flow
 
-Maç ekranı → oylama → operatör kazananı işaretler → kazanan anı (kaybeden kararır, kazanan ekranı kaplar,
-"Tura çıktı") → **Boşluk** ile sonraki maç. Bir tur bitince eleme ağacı kendiliğinden açılır; final işaretlenince
-şampiyon ekranı gelir. Oynanmış bir maçın sonucu değişirse, sonraki turlarda etkilenen maçlar listelenip onay sorulur
-(**U** ile geri alınabilir).
+Match screen → voting → the operator marks the winner → winner moment (the loser fades, the winner fills the screen,
+"Tura çıktı" – *advances*) → **Space** for the next match. When a round ends the bracket opens automatically; when the
+final is decided the champion screen appears. If you change the result of a match whose winner has already played
+in later rounds, the affected matches are listed and you are asked to confirm (**U** undoes it).
 
-### Puanlama
+### Scoring
 
-Puan = (seyirci % + jüri %) / 2. Jüri yüzdesi = taraf oyu / toplam jüri oyu.
-Beraberlikte jüri çoğunluğu kazanır; tam beraberlikte operatör seçer. Yalnızca seyirci ya da yalnızca jüri girilirse
-o tek başına belirler. Oy girmek zorunlu değil: oklarla doğrudan kazanan işaretlenebilir.
+Score = (audience % + jury %) / 2, where jury % = votes for that side / total jury votes.
+On a tie the jury majority wins; on a complete tie the operator decides. If only audience or only jury votes are entered,
+that alone decides. Entering votes is optional: you can simply mark the winner with the arrow keys.
 
-### Görsel kadrajı
+### Image framing
 
-Kontrol panelinde her adayın kartında **Yatay / Dikey / Yakınlaştır** ayarları vardır; değişiklik sahnede anında görünür.
-**Görsel ayarlarını kaydet** bunları turnuva dosyasına kalıcı olarak yazar (`focus`, `focusY`, `zoom`).
+Each entry card in the control panel has **Yatay / Dikey / Yakınlaştır** (*horizontal / vertical / zoom*) sliders; changes
+show on stage instantly. **Görsel ayarlarını kaydet** (*save image settings*) writes them permanently to the tournament
+file (`focus`, `focusY`, `zoom`).
 
-## Online seyirci oylaması (isteğe bağlı)
+## Online audience voting (optional)
 
-Seyirciler sahnedeki QR kodu okutup telefonlarından oy verir. Sahnede yeni maç açılınca o maçın oylaması
-kendiliğinden açılır, kazanan seçilince kapanır; panelde ve telefonda **Canlı oyları al** ile sonuç oy alanlarına dolar.
-Altyapı olarak ücretsiz bir [Supabase](https://supabase.com) projesi kullanılır.
+Audience members scan the QR code on stage and vote from their phones. When a new match opens on stage its poll opens
+automatically and closes when the winner is marked; **Canlı oyları al** (*fetch live votes*) in the panel or on the phone
+fills the vote fields with the live result. It uses a free [Supabase](https://supabase.com) project.
 
-1. **Veritabanı:** Supabase'de proje açın → SQL Editor → [`supabase/schema.sql`](supabase/schema.sql) dosyasının en
-   altındaki `GİZLİ_ANAHTAR` ve `JÜRİ_KODU` değerlerini kendi rastgele değerlerinizle değiştirip tamamını çalıştırın.
-2. **Seyirci sayfası:** [`oylama-sayfasi/config.js`](oylama-sayfasi/config.example.js) dosyasına Supabase adresinizi ve
-   **publishable** anahtarınızı yazın (Project Settings → API). Bu anahtar herkese açıktır; gizli anahtarı buraya yazmayın.
-3. **Yayınlama:** Depoyu GitHub'a gönderin, **Settings → Pages → Source: GitHub Actions** seçin. `oylama-sayfasi/`
-   klasörü `https://KULLANICI.github.io/kapisma/` adresinde yayınlanır (iş akışı: `.github/workflows/oylama-sayfasi.yml`).
-   Başka bir statik barındırma da olur: klasörü olduğu gibi yükleyin.
-4. **Sahne bilgisayarı:** [`data/oylama.example.json`](data/oylama.example.json) dosyasını `data/.oylama.json` adıyla
-   kopyalayıp doldurun (`url`, publishable `key`, `secret`, `juryCode`, sayfa adresi `page`). Bu dosya gizlidir,
-   git'e girmez ve sunucu onu dışarıya vermez.
-5. **QR kodu:** Seyirci sayfasının adresi için bir QR görseli üretin (herhangi bir QR üreticisi) ve düzenleme
-   sayfasında **Sahne görünümü → Oylama QR kodu** alanına yükleyin. Adresi aynı yerdeki "Seyirci oylama sayfasının adresi"
-   alanına da yazın.
-6. **Jüri:** Jüri üyeleri sayfayı `…/?juri=JÜRİ_KODU` bağlantısıyla bir kez açar; o cihaz jüri olarak oy verir.
-   Sunucu penceresi jüri bağlantısını yazar.
+1. **Database:** create a Supabase project → SQL Editor → replace `GİZLİ_ANAHTAR` (*secret key*) and `JÜRİ_KODU`
+   (*jury code*) at the bottom of [`supabase/schema.sql`](supabase/schema.sql) with your own random values, then run the whole file.
+2. **Audience page:** put your Supabase URL and **publishable** key (Project Settings → API) into
+   [`oylama-sayfasi/config.js`](oylama-sayfasi/config.example.js). This key is public by design; never put the secret key there.
+3. **Publish it:** push the repository to GitHub and choose **Settings → Pages → Source: GitHub Actions**. The
+   `oylama-sayfasi/` folder is published at `https://<user>.github.io/kapisma/`
+   (workflow: `.github/workflows/oylama-sayfasi.yml`). Any other static hosting works too: upload the folder as is.
+4. **Stage computer:** copy [`data/oylama.example.json`](data/oylama.example.json) to `data/.oylama.json` and fill it in
+   (`url`, publishable `key`, `secret`, `juryCode`, page address `page`). This file is secret: it is git-ignored and the
+   server never serves it.
+5. **QR code:** generate a QR image for the audience page address (any QR generator) and upload it in the editor under
+   **Sahne görünümü → Oylama QR kodu**. Put the address in the "Seyirci oylama sayfasının adresi" field there as well.
+6. **Jury:** jury members open the page once via `…/?juri=<JURY_CODE>`; that device then votes as jury.
+   The server window prints the jury link.
 
-Her cihaz her maçta bir oy verir ve oylama açıkken fikrini değiştirebilir. İnternet koparsa sahne çalışmaya devam eder;
-sonucu elle girersiniz. **Turnuvayı sıfırla** online oyları da siler. Seyirci sayfasında aday görselleri yalnızca
-tam adresle (`https://…`) verilmişse görünür; yerel dosyalar oradan açılamaz.
+Each device gets one vote per match and can change it while the poll is open. If the internet drops the stage keeps
+working; enter the result by hand. **Turnuvayı sıfırla** (*reset tournament*) also deletes the online votes. Entry images
+appear on the audience page only if they are given as full URLs (`https://…`); local files can't be reached from there.
 
-## Turnuva dosyası
+## Tournament file
 
-Düzenleme sayfası her şeyi sizin yerinize yazar; elle düzenlemek isterseniz biçim şöyle:
+The editor writes this for you; if you prefer editing by hand, the format is:
 
 ```json
 {
-  "title": "En iyi meyve",
+  "title": "Best fruit",
   "items": [
-    { "id": "elma", "name": "Elma", "image": "media/elma.jpg", "video": "media/elma.mp4", "logo": "media/elma-logo.png", "focus": 40 },
-    { "id": "muz", "name": "Muz", "image": "https://ornek.com/muz.jpg", "fit": "contain" }
+    { "id": "apple", "name": "Apple", "image": "media/apple.jpg", "video": "media/apple.mp4", "logo": "media/apple-logo.png", "focus": 40 },
+    { "id": "banana", "name": "Banana", "image": "https://example.com/banana.jpg", "fit": "contain" }
   ],
-  "themes": { "1": "İlk maçın ortak noktası" },
-  "roundNames": ["Grup", "Yarı final", "Final"],
+  "themes": { "1": "Subtitle of the first match" },
+  "roundNames": ["Groups", "Semi-final", "Final"],
   "ui": { "logo": "media/logo.png", "vs": "media/vs.png", "qr": "media/qr.png", "votingUrl": "https://..." }
 }
 ```
 
-| Alan | Açıklama |
+| Field | Description |
 | --- | --- |
-| `items[].id` | Benzersiz kimlik (sonuçlar buna bağlıdır; değiştirmeyin) |
-| `items[].image` / `video` / `logo` | Göreli yol ya da tam adres |
-| `items[].fit` | `"contain"`: görsel kırpılmadan, bulanık arka planla |
-| `items[].focus` / `focusY` / `zoom` | Kadraj: 0–100 yatay/dikey odak, 100+ yakınlaştırma |
-| `items[].logoOutline` | Koyu logolara beyaz kontur |
-| `matches` | İsteğe bağlı elle ilk tur: `[{ "a": "elma", "b": "muz" }, { "a": "kiraz", "b": null }]` (sayısı 2'nin kuvveti, `b: null` = bay) |
-| `themes` | Maç numarasına göre (ağaçtaki sıra, baylar dahil) "ortak nokta" yazısı |
+| `items[].id` | Unique id (results are tied to it; don't change it mid-event) |
+| `items[].image` / `video` / `logo` | Relative path or full URL |
+| `items[].fit` | `"contain"`: show the image uncropped over a blurred background |
+| `items[].focus` / `focusY` / `zoom` | Framing: 0–100 horizontal/vertical focus, 100+ zoom |
+| `items[].logoOutline` | White outline for dark logos |
+| `matches` | Optional manual first round: `[{ "a": "apple", "b": "banana" }, { "a": "cherry", "b": null }]` (count must be a power of two, `b: null` = bye) |
+| `themes` | Subtitle per match number (bracket order, byes included) |
+| `roundNames` | Custom round names from the first round to the final (default names are Turkish) |
 
-Kayıtlı bir turnuva varken dosya değişirse artık tutmayan sonuçlar kendiliğinden düşer.
+If the file changes while a tournament is saved, results that no longer apply are dropped automatically.
 
-## Sunucusuz kullanım
+## Without the server
 
-Site herhangi bir statik sunucuyla da açılır (`npx serve`, VS Code Live Server, GitHub Pages…). Bu durumda sahne ve
-panel aynı bilgisayarda senkron çalışır; telefon kumandası, dosya yükleme ve doğrudan kaydetme çalışmaz. Düzenleme
-sayfasındaki **JSON indir** ile dosyayı alıp `data/tournament.json` olarak kaydedin.
+The site also works on any static host (`npx serve`, VS Code Live Server, GitHub Pages…). Stage and control panel then
+stay in sync on the same computer, but the phone remote, uploads and direct saving are unavailable. Use **JSON indir**
+(*download JSON*) in the editor and save the file as `data/tournament.json`.
 
-## Proje yapısı
+## UI glossary
+
+| On screen | Meaning |
+| --- | --- |
+| Aday | Entry / contestant |
+| Maç | Match |
+| Tur, İlk tur, Son 16, Çeyrek final, Yarı final, Final | Round, first round, round of 16, quarter-final, semi-final, final |
+| Bay | Bye (no opponent, advances automatically) |
+| Tura çıktı | Advances |
+| Şampiyon | Champion |
+| Eleme ağacı | Bracket |
+| Seyirci % / Jüri oyu | Audience % / jury votes |
+| Kazananı onayla | Confirm winner |
+| Oyları kaydet | Save votes |
+| Geri al | Undo |
+| Önceki / Sonraki | Previous / next |
+| Sahne, Kontrol paneli, Kumanda, Düzenle | Stage, control panel, remote, edit |
+| Kaydet, Yükle, Kütüphane, Adres, Karıştır | Save, upload, library, URL, shuffle |
+| Sonuçları dışa aktar | Export results |
+| Turnuvayı sıfırla | Reset tournament |
+| Ortak nokta | Match subtitle (what the two entries have in common) |
+
+## Project layout
 
 ```
-index.html, control.html, kumanda.html, duzenle.html   sahne, kontrol paneli, telefon kumandası, düzenleme
-server.js              yerel sunucu: statik dosyalar, senkron (SSE), yükleme, online oylama köprüsü
-js/bracket.js          turnuva mantığı (arayüzden bağımsız, testli): eşleşme, bay, kazanan, geri alma, puanlama
-js/store.js            durum: localStorage + BroadcastChannel + sunucu senkronu
-js/actions.js          sahne / panel / kumandanın ortak işlemleri
-js/media.js            görsel, video, logo yükleme ve önbellek
-js/bracket-view.js     eleme ağacı çizimi (aday sayısına göre ölçeklenir)
-js/stage.js            sahne ekranı ve klavye
-js/control.js          kontrol paneli
-js/remote.js           telefon kumandası
-js/editor.js           düzenleme sayfası
-data/ornek-turnuva.json örnek turnuva (kendi turnuvanız: data/tournament.json)
-media/                 yüklenen dosyalar (media/ornek/ hariç git'e girmez)
-oylama-sayfasi/        seyirci oylama sayfası (statik, GitHub Pages)
-supabase/schema.sql    online oylama veritabanı
+index.html, control.html, kumanda.html, duzenle.html   stage, control panel, phone remote, editor
+server.js              local server: static files, sync (SSE), uploads, online voting bridge
+js/bracket.js          tournament logic (UI-independent, tested): pairing, byes, winners, undo, scoring
+js/store.js            state: localStorage + BroadcastChannel + server sync
+js/actions.js          shared actions for stage / panel / remote
+js/media.js            image, video and logo loading and caching
+js/bracket-view.js     bracket drawing (scales with the number of entries)
+js/stage.js            stage screen and keyboard
+js/control.js          control panel
+js/remote.js           phone remote
+js/editor.js           editor page
+data/ornek-turnuva.json example tournament (your own: data/tournament.json)
+media/                 uploaded files (git-ignored except media/ornek/)
+oylama-sayfasi/        audience voting page (static, GitHub Pages)
+supabase/schema.sql    online voting database
 tests/                 node --test
 ```
 
-## Geliştirme
+## Development
 
 ```bash
 npm test
 ```
 
-Testler turnuva mantığını doğrular: 2–130 arası her aday sayısında turnuvanın N−1 maçla bitmesi, baylar, gezinme,
-geri alma, sonuç değiştirme, puanlama ve dışa aktarma.
+The tests cover the tournament logic: every entry count from 2 to 130 finishing in N−1 matches, byes, navigation,
+undo, changing results, scoring and export.
 
-Katkılar memnuniyetle karşılanır: hata bildirimi ve pull request açabilirsiniz.
+Contributions are welcome: feel free to open issues and pull requests. Translating the UI into other languages would be
+a great first contribution.
 
-## Lisans
+## License
 
-[MIT](LICENSE). Örnek görseller (`media/ornek/`) bu proje için üretilmiştir ve aynı lisansla kullanılabilir.
-Kendi etkinliğinizde kullandığınız görsel ve videoların kullanım haklarından siz sorumlusunuz.
+[MIT](LICENSE). The example images (`media/ornek/`) were made for this project and may be used under the same license.
+You are responsible for having the rights to the images and videos you use in your own event.

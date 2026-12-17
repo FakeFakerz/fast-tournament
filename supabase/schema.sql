@@ -9,6 +9,15 @@
 --  - Oylama açma/kapatma, sonuç okuma ve sıfırlama gizli anahtar ister (yalnızca sahne bilgisayarında,
 --    data/.oylama.json içinde durur). Jüri oyu jüri kodu ister.
 --  - Her cihaz her oylamada bir oy verir; oylama açıkken oyunu değiştirebilir.
+--
+-- EN · Supabase schema for Kapışma online audience voting
+-- Setup: create a Supabase project → SQL Editor → paste and run this whole file.
+-- FIRST replace the two values at the bottom (GİZLİ_ANAHTAR = secret key, JÜRİ_KODU = jury code)
+-- with your own random values. The unchanged placeholders are always rejected.
+-- Security model: tables are not directly accessible (RLS on, no policies); everything goes through
+-- the functions below. The audience page can only read the open poll and vote. Opening/closing polls,
+-- reading results and resetting require the secret key (kept only in data/.oylama.json on the stage
+-- computer). Jury votes require the jury code. One vote per device per poll, changeable while open.
 
 create table if not exists eleme_config (
   k text primary key,
@@ -138,6 +147,8 @@ grant execute on function eleme_vote(text, text, text, text) to anon, authentica
 -- ---------- Anahtarlar: BUNLARI DEĞİŞTİRİN ----------
 -- Gizli anahtar: uzun ve rastgele olsun (en az 12, tercihen 32+ karakter). Örnek değer kabul edilmez.
 -- Jüri kodu: jüri üyelerine verilecek bağlantıda kullanılır (…/?juri=KOD).
+-- EN: CHANGE THESE. Secret key: long and random (at least 12, ideally 32+ characters).
+--     Jury code: used in the link you give to jury members (…/?juri=CODE).
 insert into eleme_config (k, v) values
   ('secret', 'GİZLİ_ANAHTAR'),
   ('jury', 'JÜRİ_KODU')

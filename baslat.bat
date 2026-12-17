@@ -1,11 +1,11 @@
 @echo off
 chcp 65001 >nul
-rem Kapisma sunucusunu baslatir ve tarayicida sahneyi acar.
-rem Cift tiklayin. Kapatmak icin bu pencereyi kapatin.
+rem Kapisma sunucusunu baslatir ve tarayicida duzenleme sayfasini acar. (Starts the server and opens the editor.)
+rem Cift tiklayin; kapatmak icin pencereyi kapatin. (Double-click; close the window to stop.)
 cd /d "%~dp0"
 where node >nul 2>nul
 if errorlevel 1 (
-  echo Node.js bulunamadi. https://nodejs.org adresinden kurun ve tekrar deneyin.
+  echo Node.js bulunamadi / Node.js not found: https://nodejs.org
   pause
   exit /b 1
 )

@@ -18,8 +18,8 @@ online seyirci oylaması.
 Gerekli olan tek şey [Node.js](https://nodejs.org) (sürüm 18 ya da üstü).
 
 ```bash
-git clone https://github.com/Quill006/kapisma.git
-cd kapisma
+git clone https://github.com/Quill006/fast-tournament.git
+cd fast-tournament
 node server.js
 ```
 
@@ -134,7 +134,7 @@ Altyapı olarak ücretsiz bir [Supabase](https://supabase.com) projesi kullanıl
    **publishable** anahtarınızı yazın (Project Settings → API). Bu anahtar herkese açıktır; gizli anahtarı buraya yazmayın.
 3. **Yayınlama:** Depoyu GitHub'a gönderin, **Settings → Pages → Source: GitHub Actions** seçin, sonra
    **Actions → Oylama sayfası (GitHub Pages) → Run workflow** ile çalıştırın (`config.js`'i her değiştirdiğinizde tekrar).
-   `oylama-sayfasi/` klasörü `https://KULLANICI.github.io/kapisma/` adresinde yayınlanır.
+   `oylama-sayfasi/` klasörü `https://KULLANICI.github.io/fast-tournament/` adresinde yayınlanır.
    Başka bir statik barındırma da olur: klasörü olduğu gibi yükleyin.
 4. **Sahne bilgisayarı:** [`data/oylama.example.json`](data/oylama.example.json) dosyasını `data/.oylama.json` adıyla
    kopyalayıp doldurun (`url`, publishable `key`, `secret`, `juryCode`, sayfa adresi `page`). Bu dosya gizlidir,

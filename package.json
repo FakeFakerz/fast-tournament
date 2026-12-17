@@ -1,5 +1,5 @@
 {
-  "name": "kapisma",
+  "name": "fast-tournament",
   "version": "1.0.0",
   "description": "Open-source tournament bracket voting system for live events: any number of entries, image/video upload, phone remote, optional online audience voting. No dependencies.",
   "license": "MIT",

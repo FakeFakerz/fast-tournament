@@ -23,8 +23,8 @@ control panel, a phone remote and optional online audience voting.
 All you need is [Node.js](https://nodejs.org) (version 18 or newer).
 
 ```bash
-git clone https://github.com/Quill006/kapisma.git
-cd kapisma
+git clone https://github.com/Quill006/fast-tournament.git
+cd fast-tournament
 node server.js
 ```
 
@@ -144,7 +144,7 @@ fills the vote fields with the live result. It uses a free [Supabase](https://su
    [`oylama-sayfasi/config.js`](oylama-sayfasi/config.example.js). This key is public by design; never put the secret key there.
 3. **Publish it:** push the repository to GitHub, choose **Settings → Pages → Source: GitHub Actions**, then run
    **Actions → Oylama sayfası (GitHub Pages) → Run workflow** (run it again whenever you change `config.js`). The
-   `oylama-sayfasi/` folder is published at `https://<user>.github.io/kapisma/`. Any other static hosting works too: upload the folder as is.
+   `oylama-sayfasi/` folder is published at `https://<user>.github.io/fast-tournament/`. Any other static hosting works too: upload the folder as is.
 4. **Stage computer:** copy [`data/oylama.example.json`](data/oylama.example.json) to `data/.oylama.json` and fill it in
    (`url`, publishable `key`, `secret`, `juryCode`, page address `page`). This file is secret: it is git-ignored and the
    server never serves it.

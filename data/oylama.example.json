@@ -4,5 +4,5 @@
   "key": "sb_publishable_BURAYA_ANAHTAR",
   "secret": "supabase/schema.sql içindeki gizli anahtar / the secret key you set in supabase/schema.sql",
   "juryCode": "supabase/schema.sql içindeki jüri kodu / the jury code you set in supabase/schema.sql",
-  "page": "https://KULLANICI.github.io/kapisma/"
+  "page": "https://KULLANICI.github.io/fast-tournament/"
 }

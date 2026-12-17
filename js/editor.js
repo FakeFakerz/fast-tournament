@@ -15,15 +15,16 @@
   const $ = (s, root = document) => root.querySelector(s);
   const PIN_KEY = 'kapisma:pin';
   const MEDIA_FIELDS = [
-    { key: 'image', label: 'Görsel', accept: 'image/*', kind: 'image' },
-    { key: 'video', label: 'Video', accept: 'video/mp4,video/webm,video/*', kind: 'video' },
-    { key: 'logo', label: 'Logo', accept: 'image/png,image/webp,image/svg+xml,image/*', kind: 'image' },
+    { key: 'image', label: 'ed.image', accept: 'image/*', kind: 'image' },
+    { key: 'video', label: 'ed.video', accept: 'video/mp4,video/webm,video/*', kind: 'video' },
+    { key: 'logo', label: 'ed.logo', accept: 'image/png,image/webp,image/svg+xml,image/*', kind: 'image' },
   ];
   const UI_FIELDS = [
-    { key: 'logo', label: 'Etkinlik logosu', hint: 'sahnenin sol üstünde', accept: 'image/*', kind: 'image' },
-    { key: 'vs', label: 'VS görseli', hint: '"VS" yazısının yerine', accept: 'image/*', kind: 'image' },
-    { key: 'qr', label: 'Oylama QR kodu', hint: 'seyirci oylaması ekranında', accept: 'image/*', kind: 'image' },
+    { key: 'logo', label: 'ed.uiLogo', hint: 'ed.uiLogoHint', accept: 'image/*', kind: 'image' },
+    { key: 'vs', label: 'ed.uiVs', hint: 'ed.uiVsHint', accept: 'image/*', kind: 'image' },
+    { key: 'qr', label: 'ed.uiQr', hint: 'ed.uiQrHint', accept: 'image/*', kind: 'image' },
   ];
+  const t = I18n.t;
 
   let doc = null; // düzenlenen turnuva
   let savedIds = new Set(); // dosyada kayıtlı adaylar (id'leri sabit kalır)
@@ -70,7 +71,7 @@
   /** Dosya adından okunaklı aday adı: "the-last_of us.jpg" → "The last of us" */
   function nameFromFile(file) {
     const s = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').replace(/\s+/g, ' ').trim();
-    return s ? s.charAt(0).toLocaleUpperCase('tr') + s.slice(1) : 'Yeni aday';
+    return s ? s.charAt(0).toLocaleUpperCase(I18n.locale) + s.slice(1) : t('ed.newEntry');
   }
 
   const isVideoFile = (f) => /^video\//.test(f.type) || /\.(mp4|m4v|webm|mov)$/i.test(f.name);
@@ -90,7 +91,7 @@
   function setDirty(v = true) {
     dirty = v;
     $('#btnSave').classList.toggle('pulse', dirty);
-    $('#btnSave').textContent = dirty ? 'Kaydet •' : 'Kaydet';
+    $('#btnSave').textContent = dirty ? t('ed.save') + ' •' : t('ed.save');
   }
 
   function headers(extra) {
@@ -107,7 +108,7 @@
   async function api(pathname, opts = {}) {
     const r = await fetch(pathname, { cache: 'no-store', ...opts, headers: headers(opts.headers) });
     if (r.status === 403) {
-      const pin = window.prompt('Bu bilgisayar sunucunun çalıştığı bilgisayar değil. Kumanda PIN\'ini girin:');
+      const pin = window.prompt(t('ed.pinPrompt'));
       if (pin) {
         try {
           localStorage.setItem(PIN_KEY, pin.trim());
@@ -116,7 +117,7 @@
         }
         return api(pathname, opts);
       }
-      throw new Error('PIN gerekli');
+      throw new Error(t('ed.pinNeeded'));
     }
     const d = await r.json().catch(() => ({}));
     if (!r.ok || d.ok === false) throw new Error(d.error || `HTTP ${r.status}`);
@@ -126,7 +127,7 @@
   /** Dosyayı media/ klasörüne yükler; ilerlemeyi onProgress(0..1) ile bildirir. Dönüş: "media/ad.jpg". */
   function upload(file, onProgress) {
     return new Promise((resolve, reject) => {
-      if (!server.ok) return reject(new Error('Dosya yüklemek için sunucu gerekli (node server.js).'));
+      if (!server.ok) return reject(new Error(t('ed.needServerUpload')));
       const xhr = new XMLHttpRequest();
       xhr.open('POST', 'api/admin/upload?name=' + encodeURIComponent(file.name));
       for (const [k, v] of Object.entries(headers())) xhr.setRequestHeader(k, v);
@@ -139,11 +140,11 @@
         } catch {
           /* yok say */
         }
-        if (xhr.status === 403) return reject(new Error('PIN gerekli: sayfayı yenileyip PIN girin.'));
+        if (xhr.status === 403) return reject(new Error(t('ed.pinReload')));
         if (xhr.status !== 200 || !d.ok) return reject(new Error(d.error || `HTTP ${xhr.status}`));
         resolve(d.path);
       };
-      xhr.onerror = () => reject(new Error('Bağlantı hatası'));
+      xhr.onerror = () => reject(new Error(t('ed.connError')));
       xhr.send(file);
     });
   }
@@ -163,7 +164,7 @@
       const pairs = d.matches.length;
       const auto = Bracket.autoPairs(items).length;
       if (d.matches.some((m) => !m.b || !m.a) || pairs !== auto) {
-        notice = 'Dosyada elle yazılmış eşleşmeler vardı. Düzenleme sayfası eşleşmeleri aday sırasından kurar; kaydederseniz baylar yeniden dağıtılır.';
+        notice = t('ed.manualMatches');
       }
       // İlk tur temaları maç sırasıyla taşınır
       d.themes = { ...(d.themes || {}) };
@@ -193,6 +194,7 @@
     $('#title').value = doc.title;
     $('#votingUrl').value = doc.ui.votingUrl || '';
     $('#roundNames').value = doc.roundNames.join(', ');
+    $('#eventLang').value = doc.lang || '';
     $('#fileInfo').textContent = info || '';
     renderAll();
     renderUiSlots();
@@ -208,6 +210,9 @@
   }
 
   async function init() {
+    I18n.init();
+    I18n.switcher($('[data-lang-switch]'));
+    document.title = t('ed.docTitle');
     try {
       const r = await fetch('api/info', { cache: 'no-store' });
       if (r.ok) {
@@ -221,16 +226,16 @@
       try {
         const d = await api('api/admin/tournament');
         hasResults = !!d.hasResults;
-        useDoc(d.data || { title: '', items: [] }, d.example ? 'Örnek turnuva açık · kaydedince data/tournament.json oluşur' : d.file || 'yeni turnuva');
-        if (d.example) banner('Bu, depoyla gelen örnek turnuva. Adayları değiştirip Kaydet\'e basın: kendi turnuvanız data/tournament.json olarak kaydedilir, örnek dosyaya dokunulmaz.', 'info');
+        useDoc(d.data || { title: '', items: [] }, d.example ? t('ed.exampleOpen') : d.file || t('ed.newTournament'));
+        if (d.example) banner(t('ed.exampleBanner'), 'info');
         return;
       } catch (err) {
-        banner('Turnuva dosyası okunamadı: ' + err.message, 'err');
+        banner(t('ed.readFailed', { err: err.message }), 'err');
       }
     }
     // Sunucu yok: statik dosyadan oku
     banner(
-      'Sunucu bulunamadı: dosya yükleme ve doğrudan kaydetme kapalı. Düzenleyip "JSON indir" ile data/tournament.json olarak kaydedin; görselleri media/ klasörüne elle koyup adreslerini yazın. Tam özellik için: node server.js',
+      t('ed.noServer'),
       'warn'
     );
     for (const f of ['data/tournament.json', 'data/ornek-turnuva.json']) {
@@ -241,7 +246,7 @@
         /* sıradaki */
       }
     }
-    useDoc({ title: '', items: [] }, 'yeni turnuva');
+    useDoc({ title: '', items: [] }, t('ed.newTournament'));
   }
 
   // ---------- Aday kartları ----------
@@ -257,6 +262,7 @@
 
   function card(it, index) {
     const el = tpl.content.firstElementChild.cloneNode(true);
+    I18n.apply(el);
     el.dataset.id = it.id;
     $('.n', el).textContent = index + 1;
     const name = $('.name', el);
@@ -278,7 +284,7 @@
     $('.up', el).addEventListener('click', () => move(index, index - 1));
     $('.down', el).addEventListener('click', () => move(index, index + 1));
     $('.del', el).addEventListener('click', () => {
-      if (!window.confirm(`"${it.name || it.id}" silinsin mi?\n(Yüklenen dosyalar media/ klasöründe kalır.)`)) return;
+      if (!window.confirm(t('ed.deleteConfirm', { name: it.name || it.id }))) return;
       doc.items.splice(index, 1);
       setDirty();
       renderAll();
@@ -330,7 +336,7 @@
       for (const file of files) {
         const key = isVideoFile(file) ? 'video' : isImageFile(file) ? 'image' : null;
         if (!key) {
-          toast(`${file.name}: desteklenmeyen dosya`, true);
+          toast(t('ed.unsupported', { file: file.name }), true);
           continue;
         }
         const s = slots.querySelector(`[data-key="${key}"]`);
@@ -409,8 +415,8 @@
     } else logo.removeAttribute('src');
     pv.classList.toggle('has-logo', !!it.logo);
     logo.classList.toggle('logo-outline', !!it.logoOutline);
-    $('.pv-empty', pv).textContent = it.video && it.image ? '' : 'Görsel yok';
-    pv.title = it.video ? 'Videosu var: sahnede görselin üstünde oynar' : '';
+    $('.pv-empty', pv).textContent = it.video && it.image ? '' : t('ctl.noImage');
+    pv.title = it.video ? t('ed.hasVideo') : '';
     pv.classList.toggle('video-badge', !!(it.video && it.image));
   }
 
@@ -423,27 +429,27 @@
     const value = h('span', { class: 'slot-val' });
     const bar = h('i');
     const progress = h('span', { class: 'slot-progress hidden' }, bar);
-    const btnUp = h('button', { type: 'button', class: 'small', title: 'Bilgisayardan dosya seç', onclick: () => input.click() }, 'Yükle');
-    const btnLib = h('button', { type: 'button', class: 'small', title: 'Daha önce yüklenenlerden seç', onclick: () => openLibrary(f.kind, (p) => set(p)) }, 'Kütüphane');
+    const btnUp = h('button', { type: 'button', class: 'small', title: t('ed.uploadTip'), onclick: () => input.click() }, t('ed.upload'));
+    const btnLib = h('button', { type: 'button', class: 'small', title: t('ed.libraryTip'), onclick: () => openLibrary(f.kind, (p) => set(p)) }, t('ed.library'));
     const btnUrl = h(
       'button',
       {
         type: 'button',
         class: 'small',
-        title: 'Adres yaz (https://... ya da media/dosya.jpg)',
+        title: t('ed.urlTip'),
         onclick: () => {
-          const v = window.prompt(`${f.label} adresi (https://... ya da media/dosya.jpg):`, target[f.key] || '');
+          const v = window.prompt(t('ed.urlPrompt', { label: t(f.label) }), target[f.key] || '');
           if (v === null) return;
           set(v.trim() || null);
         },
       },
-      'Adres'
+      t('ed.url')
     );
-    const btnDel = h('button', { type: 'button', class: 'small danger-outline', title: 'Kaldır', onclick: () => set(null) }, '✕');
+    const btnDel = h('button', { type: 'button', class: 'small danger-outline', title: t('ed.remove'), onclick: () => set(null) }, '✕');
     const el = h(
       'div',
       { class: 'slot', 'data-key': f.key },
-      h('span', { class: 'slot-label' }, f.label, f.hint ? h('small', { class: 'muted' }, ' · ' + f.hint) : null),
+      h('span', { class: 'slot-label' }, t(f.label), f.hint ? h('small', { class: 'muted' }, ' · ' + t(f.hint)) : null),
       value,
       progress,
       h('span', { class: 'slot-btns' }, btnUp, btnLib, btnUrl, btnDel),
@@ -452,12 +458,12 @@
     if (!server.ok) {
       btnUp.disabled = true;
       btnLib.disabled = true;
-      btnUp.title = btnLib.title = 'Sunucu gerekli (node server.js)';
+      btnUp.title = btnLib.title = t('ed.needServer');
     }
 
     function show() {
       const v = target[f.key];
-      value.textContent = v ? shortName(v) : 'yok';
+      value.textContent = v ? shortName(v) : t('ed.none');
       value.title = v || '';
       value.classList.toggle('none', !v);
       btnDel.disabled = !v;
@@ -476,7 +482,7 @@
       try {
         const p = await upload(file, (x) => (bar.style.width = Math.round(x * 100) + '%'));
         set(p);
-        toast(`${file.name} yüklendi`);
+        toast(t('ed.uploaded', { file: file.name }));
       } catch (err) {
         toast(`${file.name}: ${err.message}`, true);
         show();
@@ -504,7 +510,7 @@
     const sum = $('#summary');
     const n = doc.items.length;
     if (n < 2) {
-      sum.textContent = 'Turnuva için en az 2 aday gerekli.';
+      sum.textContent = t('ed.needTwo');
       list.replaceChildren();
       return;
     }
@@ -512,9 +518,9 @@
     const rounds = Math.log2(size);
     const byes = size - n;
     sum.replaceChildren(
-      h('b', { text: `${n} aday` }),
-      ` · ${n - 1} maç · ${rounds} tur`,
-      byes ? h('span', { class: 'muted' }, ` · ${byes} aday ilk turu bay geçer (rakipsiz, doğrudan ikinci tura)`) : ''
+      h('b', { text: t('ed.sumEntries', { n }) }),
+      ' · ' + t('ed.sumMatches', { m: n - 1, r: rounds }),
+      byes ? h('span', { class: 'muted' }, ' · ' + t('ed.sumByes', { n: byes })) : ''
     );
     let T = null;
     try {
@@ -530,11 +536,11 @@
     list.replaceChildren(
       ...pairs.map((p, i) => {
         const id = i + 1;
-        const label = p.b ? (T ? T.label(id) : `Maç ${id}`) : 'Bay';
+        const label = T ? T.label(id) : String(id);
         const theme = h('input', {
           type: 'text',
           class: 'theme',
-          placeholder: 'ortak nokta (isteğe bağlı)',
+          placeholder: t('ed.themePh'),
           value: doc.themes[id] || '',
           oninput: (e) => {
             const v = e.target.value.trim();
@@ -549,7 +555,7 @@
           h('span', { class: 'pn' }, label),
           h('span', { class: 'pa' }, name(p.a)),
           h('span', { class: 'pv' }, p.b ? 'vs' : '→'),
-          h('span', { class: 'pb' }, p.b ? name(p.b) : 'sonraki tur'),
+          h('span', { class: 'pb' }, p.b ? name(p.b) : t('ed.nextRound')),
           p.b ? theme : null
         );
       })
@@ -559,7 +565,7 @@
   // ---------- Araç çubuğu ----------
   function addItem(props = {}) {
     // props.name === '' → boş adla eklenir (kullanıcı yazar); id geçici olarak aday-N
-    const name = props.name === undefined ? `Aday ${doc.items.length + 1}` : props.name;
+    const name = props.name === undefined ? t('ed.entryN', { n: doc.items.length + 1 }) : props.name;
     const it = { ...props, id: uniqueId(slugify(name) || `aday-${doc.items.length + 1}`), name };
     doc.items.push(it);
     setDirty();
@@ -582,15 +588,15 @@
     }
     setDirty();
     renderAll();
-    toast('Sıra karıştırıldı');
+    toast(t('ed.shuffled'));
   });
   $('#btnSort').addEventListener('click', () => {
-    doc.items.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id, 'tr'));
+    doc.items.sort((a, b) => (a.name || a.id).localeCompare(b.name || b.id, I18n.locale));
     setDirty();
     renderAll();
   });
   $('#btnBulk').addEventListener('click', () => {
-    if (!server.ok) return toast('Toplu ekleme için sunucu gerekli (node server.js).', true);
+    if (!server.ok) return toast(t('ed.needServerBulk'), true);
     $('#bulkFiles').click();
   });
   $('#bulkFiles').addEventListener('change', (e) => {
@@ -602,15 +608,15 @@
   /** Her dosya yeni bir aday: görsel → image, video → video. Aynı adlı görsel+video tek adayda birleşir. */
   async function bulkAdd(files) {
     files = files.filter((f) => isImageFile(f) || isVideoFile(f));
-    if (!files.length) return toast('Görsel ya da video dosyası seçin.', true);
-    if (!server.ok) return toast('Dosya eklemek için sunucu gerekli (node server.js).', true);
+    if (!files.length) return toast(t('ed.pickMedia'), true);
+    if (!server.ok) return toast(t('ed.needServerUpload'), true);
     const groups = new Map();
     for (const f of files) {
       const key = nameFromFile(f).toLocaleLowerCase('tr');
       if (!groups.has(key)) groups.set(key, { name: nameFromFile(f), files: [] });
       groups.get(key).files.push(f);
     }
-    toast(`${groups.size} aday ekleniyor…`);
+    toast(t('ed.adding', { n: groups.size }));
     let done = 0;
     for (const g of groups.values()) {
       const it = addItem({ name: g.name });
@@ -622,7 +628,7 @@
       }
       done++;
     }
-    toast(`${done} aday eklendi`);
+    toast(t('ed.added', { n: done }));
   }
 
   // Sayfaya dosya bırakma
@@ -655,6 +661,11 @@
     else delete doc.ui.votingUrl;
     setDirty();
   });
+  $('#eventLang').addEventListener('change', (e) => {
+    if (e.target.value) doc.lang = e.target.value;
+    else delete doc.lang;
+    setDirty();
+  });
   $('#roundNames').addEventListener('input', (e) => {
     doc.roundNames = e.target.value
       .split(',')
@@ -667,7 +678,7 @@
   async function openLibrary(kind, onPick) {
     const back = $('#library');
     const list = $('#libList');
-    list.replaceChildren(h('p', { class: 'muted', text: 'Yükleniyor…' }));
+    list.replaceChildren(h('p', { class: 'muted', text: t('ed.loading') }));
     back.classList.remove('hidden');
     let files = [];
     try {
@@ -679,7 +690,7 @@
     const video = (p) => /\.(mp4|m4v|webm|mov)$/i.test(p);
     files = files.filter((f) => (kind === 'video' ? video(f.path) : !video(f.path)));
     if (!files.length) {
-      list.replaceChildren(h('p', { class: 'muted', text: 'media/ klasöründe uygun dosya yok. Önce "Yükle" ile dosya ekleyin.' }));
+      list.replaceChildren(h('p', { class: 'muted', text: t('ed.libEmpty') }));
       return;
     }
     list.replaceChildren(
@@ -721,15 +732,16 @@
     if (!doc.roundNames.length) delete data.roundNames;
     data.ui = clean(doc.ui);
     if (!Object.keys(data.ui).length) delete data.ui;
+    if (!doc.lang) delete data.lang;
     // Alan sırası okunaklı olsun
-    const { title, items, themes, roundNames, ui, ...rest } = data;
-    return { title, ...rest, items, ...(themes ? { themes } : {}), ...(roundNames ? { roundNames } : {}), ...(ui ? { ui } : {}) };
+    const { title, lang, items, themes, roundNames, ui, ...rest } = data;
+    return { title, ...(lang ? { lang } : {}), ...rest, items, ...(themes ? { themes } : {}), ...(roundNames ? { roundNames } : {}), ...(ui ? { ui } : {}) };
   }
 
   function check(data) {
     const errs = Bracket.validate(data);
     const unnamed = data.items.filter((x) => !x.name).length;
-    if (unnamed) errs.push(`${unnamed} adayın adı boş.`);
+    if (unnamed) errs.push(t('ed.unnamed', { n: unnamed }));
     return errs;
   }
 
@@ -739,14 +751,13 @@
     if (errs.length) return toast(errs.join(' '), true);
     if (!server.ok) {
       download('tournament.json', JSON.stringify(data, null, 2) + '\n');
-      return toast('Sunucu yok: dosya indirildi. data/tournament.json olarak kaydedin.');
+      return toast(t('ed.downloaded'));
     }
     let reset = $('#chkReset').checked;
     const orderChanged = data.items.map((x) => x.id).join('|') !== savedOrder;
     if (hasResults && orderChanged && !reset) {
       reset = window.confirm(
-        'Adaylar ya da sıraları değişti ve devam eden turnuvanın sonuçları var.\n\n' +
-          'Tamam: sonuçları sıfırla ve baştan başla\nİptal: sonuçları koru (artık tutmayan sonuçlar kendiliğinden düşer)'
+        t('ed.resetConfirm')
       );
     }
     const btn = $('#btnSave');
@@ -764,9 +775,9 @@
       $('#fileInfo').textContent = 'data/tournament.json';
       banner('');
       setDirty(false);
-      toast(reset ? 'Kaydedildi, turnuva sıfırlandı. Açık sahne ve panel yenilendi.' : 'Kaydedildi. Açık sahne ve panel yenilendi.');
+      toast(reset ? t('ed.savedReset') : t('ed.saved'));
     } catch (err) {
-      toast('Kaydedilemedi: ' + err.message, true);
+      toast(t('ed.saveFailed', { err: err.message }), true);
     } finally {
       btn.disabled = false;
     }
@@ -789,12 +800,12 @@
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (!Bracket.itemsOf(data)) throw new Error('"items" dizisi yok');
-      useDoc(data, `${f.name} (kaydedilmedi)`);
+      if (!Bracket.itemsOf(data)) throw new Error(t('ed.noItems'));
+      useDoc(data, t('ed.unsaved', { file: f.name }));
       setDirty(true);
-      toast(`${f.name} açıldı. Kaydet ile turnuva olarak kaydedin.`);
+      toast(t('ed.imported', { file: f.name }));
     } catch (err) {
-      toast(`${f.name} açılamadı: ${err.message}`, true);
+      toast(t('ed.importFailed', { file: f.name, err: err.message }), true);
     }
   });
 

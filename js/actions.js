@@ -7,6 +7,7 @@
   'use strict';
 
   const list = (T, ids) => ids.map((id) => T.label(id)).join(', ');
+  const t = (key, params) => I18n.t(key, params);
 
   const Actions = {
     /**
@@ -16,38 +17,38 @@
     mark(id, side, confirmChange) {
       const { T, state } = Store;
       const m = T.match(state, id);
-      if (m.bye) return { ok: false, message: `${T.itemName(m.a)} rakipsiz, oynanmadan tur atlar.` };
-      if (m.status === 'pending') return { ok: false, message: `${T.label(id)}: rakipler henüz belli değil.` };
+      if (m.bye) return { ok: false, message: t('act.bye', { name: T.itemName(m.a) }) };
+      if (m.status === 'pending') return { ok: false, message: t('common.notReady', { m: T.label(id) }) };
       const preview = T.previewChange(state, id, side);
       if (preview.isChange && preview.cleared.length) {
         if (!confirmChange || !confirmChange(preview.cleared, m)) {
-          return { ok: false, message: 'Değişiklik iptal edildi.' };
+          return { ok: false, message: t('act.changeCancelled') };
         }
       }
       const r = T.markWinner(state, id, side);
-      if (!r.changed) return { ok: true, message: 'Bu sonuç zaten işaretli.' };
+      if (!r.changed) return { ok: true, message: t('act.already') };
       Store.set(r.state, { action: r.isChange ? 'change' : 'mark', id, cleared: r.cleared });
       const name = T.itemName(side === 'a' ? m.a : m.b);
-      let message = r.isChange ? `${T.label(id)} sonucu değişti: ${name}` : `${T.label(id)}: ${name} tura çıktı`;
-      if (r.cleared.length) message += ` · Silinen sonuçlar: ${list(T, r.cleared)}`;
+      let message = t(r.isChange ? 'act.changed' : 'act.marked', { m: T.label(id), name });
+      if (r.cleared.length) message += ' · ' + t('act.clearedList', { list: list(T, r.cleared) });
       return { ok: true, message, result: r };
     },
 
     clear(id, confirmFn) {
       const { T, state } = Store;
       const cleared = T.downstreamPlayed(state, id);
-      if (cleared.length && confirmFn && !confirmFn(cleared)) return { ok: false, message: 'İptal edildi.' };
+      if (cleared.length && confirmFn && !confirmFn(cleared)) return { ok: false, message: t('act.cancelled') };
       const r = T.clearResult(state, id);
-      if (!r.changed) return { ok: false, message: `${T.label(id)} için sonuç yok.` };
+      if (!r.changed) return { ok: false, message: t('act.noResult', { m: T.label(id) }) };
       Store.set(r.state, { action: 'clear', id, cleared: r.cleared });
-      return { ok: true, message: `${T.label(id)} sonucu silindi` + (r.cleared.length ? ` (ve ${list(T, r.cleared)})` : '') };
+      return { ok: true, message: t('act.cleared', { m: T.label(id) }) + (r.cleared.length ? ` (+ ${list(T, r.cleared)})` : '') };
     },
 
     undo() {
       const r = Store.T.undo(Store.state);
-      if (!r.changed) return { ok: false, message: 'Geri alınacak işaretleme yok.' };
+      if (!r.changed) return { ok: false, message: t('act.nothingToUndo') };
       Store.set(r.state, { action: 'undo', id: r.matchId });
-      return { ok: true, message: `Geri alındı: ${r.label}` };
+      return { ok: true, message: t('act.undone', { label: r.label }) };
     },
 
     /** Boşluk/Enter: sonraki maça geç (ağaç ekranındaysa maça dön). Baylı maçlar atlanır. */
@@ -57,7 +58,7 @@
         Store.set(T.setView(state, 'match'), { action: 'view' });
         return { ok: true };
       }
-      if (state.view === 'champion') return { ok: false, message: 'Turnuva bitti.' };
+      if (state.view === 'champion') return { ok: false, message: t('act.over') };
       const m = T.match(state, state.current);
       const nextId = T.nextId(state.current);
       if (!nextId) {
@@ -65,7 +66,7 @@
           Store.set(T.setView(state, 'champion'), { action: 'view' });
           return { ok: true };
         }
-        return { ok: false, message: 'Final henüz oynanmadı.' };
+        return { ok: false, message: t('stage.noFinal') };
       }
       const nextRound = T.match(state, nextId).round;
       // Tur sonu: önce eleme ağacını göster, sonra yeni turun ilk maçına geç.
@@ -85,7 +86,7 @@
         return { ok: true };
       }
       const prevId = T.prevId(state.current);
-      if (!prevId) return { ok: false, message: 'İlk maçtasınız.' };
+      if (!prevId) return { ok: false, message: t('act.first') };
       Store.set(T.setCurrent(state, prevId), { action: 'goto' });
       return { ok: true };
     },
@@ -116,8 +117,8 @@
     /** Oyları kaydet ve hesaplanan kazananı işaretle. */
     confirmComputed(id, votes, confirmChange) {
       const calc = Bracket.computeWinner(votes);
-      if (!calc) return { ok: false, message: 'Önce seyirci yüzdesi ya da jüri oylarını girin.' };
-      if (!calc.side) return { ok: false, message: 'Tam beraberlik: kazananı elle seçin.' };
+      if (!calc) return { ok: false, message: t('act.enterVotes') };
+      if (!calc.side) return { ok: false, message: t('act.tie') };
       this.saveVotes(id, votes);
       return this.mark(id, calc.side, confirmChange);
     },
@@ -151,22 +152,25 @@
   Actions.liveText = function (matchId) {
     const p = Store.poll;
     if (!p || p.matchId !== matchId) return '';
-    if (p.offline) return 'Online oylamaya ulaşılamıyor';
+    if (p.offline) return t('act.liveOffline');
     const a = p.audience ? p.audience.a : 0;
     const b = p.audience ? p.audience.b : 0;
-    let t = `Canlı oy: A ${a} – B ${b}`;
-    if (p.jury && p.jury.a + p.jury.b > 0) t += ` · Jüri ${p.jury.a} – ${p.jury.b}`;
-    return t + (p.open ? ' (açık)' : ' (kapandı)');
+    let s = t('act.live', { a, b });
+    if (p.jury && p.jury.a + p.jury.b > 0) s += ' · ' + t('act.liveJury', { a: p.jury.a, b: p.jury.b });
+    return s + ' ' + (p.open ? t('act.open') : t('act.closed'));
   };
 
   /** Sonuç değişikliği uyarısı (sonraki turlarda silinecek maçlar). */
   Actions.changeWarning = function (cleared, m) {
     const T = Store.T;
     return (
-      `${T.label(m.id)} sonucunu değiştiriyorsunuz.\n\n` +
-      `Sonraki turlarda bu adayın maçı zaten oynandı. Şu maçların sonuçları silinecek ve yeniden oynanmaları gerekecek:\n` +
+      t('act.warnHead', { m: T.label(m.id) }) +
+      '\n\n' +
+      t('act.warnBody') +
+      '\n' +
       cleared.map((id) => `  • ${T.label(id)} (${T.match(Store.state, id).roundName})`).join('\n') +
-      `\n\nDevam edilsin mi? (U ile geri alınabilir)`
+      '\n\n' +
+      t('act.warnFoot')
     );
   };
 

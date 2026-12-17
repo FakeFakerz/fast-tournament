@@ -53,7 +53,8 @@
     return;
   }
   T = Store.T;
-  document.title = `Sahne · ${T.title || 'Kapışma'}`;
+  const t = I18n.t;
+  document.title = t('stage.docTitle', { title: T.title || 'Kapışma' });
   // Başlatma dosyanın sonunda (start): aşağıdaki sabitler önce tanımlanmalı.
 
   // ---------- Durum değişiklikleri ----------
@@ -137,7 +138,7 @@
     const img = $('.art-img', half);
     const blur = $('.art-blur', half);
     const bg = $('.bg', half);
-    $('.win-banner', half).textContent = m.id === T.total ? 'Şampiyon' : 'Tura çıktı';
+    $('.win-banner', half).textContent = m.id === T.total ? t('common.champion') : t('stage.advance');
 
     half.classList.toggle('is-tbd', !gid);
     const old = $('video', bg);
@@ -285,7 +286,7 @@
     Media.pauseAllExcept(playing);
   }
 
-  const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString('tr-TR');
+  const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString(I18n.locale);
 
   function updateVotes(m, animate) {
     const calc = m.votes ? Bracket.computeWinner(m.votes) : null;
@@ -301,9 +302,9 @@
       const aud = side === 'a' ? calc.audPctA : calc.audPctB;
       const jury = side === 'a' ? calc.votes.juryA : calc.votes.juryB;
       const parts = [];
-      if (aud !== null) parts.push(`Seyirci %${fmt(aud)}`);
-      if (calc.juryPctA !== null) parts.push(`Jüri ${jury} oy`);
-      $('.score', box).textContent = `%${fmt(score)}`;
+      if (aud !== null) parts.push(t('stage.audPct', { v: fmt(aud) }));
+      if (calc.juryPctA !== null) parts.push(t('stage.juryN', { n: jury }));
+      $('.score', box).textContent = t('common.pct', { v: fmt(score) });
       $('.detail', box).textContent = parts.join(' · ');
       box.classList.toggle('is-leader', calc.side === side);
       const wasShown = box.classList.contains('show');
@@ -388,7 +389,7 @@
     const name = $('.champ-name', view);
     if (!champ) {
       view.classList.add('no-cover');
-      name.textContent = 'Final henüz oynanmadı';
+      name.textContent = t('stage.noFinal');
       applyLogo(view, $('.champ-logo', view), null, true);
       bg.replaceChildren();
       stopConfetti();
@@ -512,6 +513,9 @@
       case 'c':
         openControl();
         break;
+      case 'l':
+        if (!e.repeat) I18n.toggle();
+        break;
       case 'h':
       case '?':
         help.classList.toggle('hidden');
@@ -524,13 +528,13 @@
 
   function markFromStage(side) {
     const s = Store.state;
-    if (s.view !== 'match') return toast('Önce maç ekranına dönün (B ya da Boşluk).');
+    if (s.view !== 'match') return toast(t('stage.backToMatch'));
     const m = T.match(s, s.current);
-    if (m.status === 'pending') return toast(`${T.label(m.id)}: rakipler henüz belli değil.`);
+    if (m.status === 'pending') return toast(t('common.notReady', { m: T.label(m.id) }));
     if (m.winner && m.winnerSide !== side) {
       const played = T.downstreamPlayed(s, m.id);
       if (played.length) {
-        return toast(`Sonraki turda oynandı (${played.map(T.label).join(', ')}). Değişikliği kontrol panelinden yapın (C).`);
+        return toast(t('stage.playedLater', { list: played.map(T.label).join(', ') }));
       }
     }
     report(Actions.mark(m.id, side), false);
@@ -552,18 +556,18 @@
   function toggleMute() {
     const m = Media.setMuted(!Media.muted);
     if (!m && currentView === 'match') playVisible(T.match(Store.state, Store.state.current));
-    toast(m ? 'Ses kapalı' : 'Ses açık');
+    toast(m ? t('stage.soundOff') : t('stage.soundOn'));
     announce();
   }
 
   function toggleFullscreen() {
     if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    else document.documentElement.requestFullscreen().catch(() => toast('Tam ekran açılamadı.'));
+    else document.documentElement.requestFullscreen().catch(() => toast(t('stage.noFullscreen')));
   }
 
   function openControl() {
     const w = window.open('control.html', 'kapisma-kontrol', 'width=1400,height=900');
-    if (!w) toast('Açılır pencere engellendi. Kontrol panelini control.html adresinden açın.');
+    if (!w) toast(t('stage.popupBlocked'));
   }
 
   function announce() {
@@ -576,11 +580,11 @@
 
   function openVote() {
     const s = Store.state;
-    if (s.view !== 'match') return toast('Oy girişi için maç ekranına dönün.');
+    if (s.view !== 'match') return toast(t('stage.voteNeedsMatch'));
     const m = T.match(s, s.current);
-    if (m.status === 'pending') return toast(`${T.label(m.id)}: rakipler henüz belli değil.`);
+    if (m.status === 'pending') return toast(t('common.notReady', { m: T.label(m.id) }));
     voteMatchId = m.id;
-    $('#voteTitle').textContent = `Oy sonucu · ${T.label(m.id)}`;
+    $('#voteTitle').textContent = t('stage.voteTitle', { m: T.label(m.id) });
     $('#voteGameA').textContent = `A · ${T.itemName(m.a)}`;
     $('#voteGameB').textContent = `B · ${T.itemName(m.b)}`;
     const v = m.votes || Actions.liveVotes(m.id) || {};
@@ -610,7 +614,7 @@
   function complement(src, dst) {
     const n = Number(src.value.replace(',', '.'));
     if (src.value.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100) {
-      dst.value = String(Math.round((100 - n) * 100) / 100).replace('.', ',');
+      dst.value = String(Math.round((100 - n) * 100) / 100).replace('.', I18n.decimal);
     }
     updateVotePreview();
   }
@@ -619,15 +623,15 @@
     const out = $('#voteResult');
     const calc = Bracket.computeWinner(readVotes());
     if (!calc) {
-      out.textContent = 'Seyirci yüzdesi ve/veya jüri oylarını girin.';
+      out.textContent = t('stage.enterVotes');
       return;
     }
     const m = T.match(Store.state, voteMatchId || Store.state.current);
     const winner = calc.side ? T.itemName(calc.side === 'a' ? m.a : m.b) : null;
     out.replaceChildren();
-    out.append(`A %${fmt(calc.scoreA)} – B %${fmt(calc.scoreB)} → `);
+    out.append(`A ${t('common.pct', { v: fmt(calc.scoreA) })} – B ${t('common.pct', { v: fmt(calc.scoreB) })} → `);
     const b = document.createElement('b');
-    b.textContent = winner ? winner + (calc.tieBreak ? ' (beraberlik, jüri oyu)' : '') : 'Kazanan belirsiz';
+    b.textContent = winner ? winner + (calc.tieBreak ? t('common.tieJury') : '') : t('common.noWinner');
     out.append(b);
     for (const w of calc.warnings) {
       const span = document.createElement('span');
@@ -641,7 +645,7 @@
     if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) {
       const live = Actions.liveVotes(voteMatchId);
       e.preventDefault();
-      if (!live) return toast('Bu maç için canlı oy yok.');
+      if (!live) return toast(t('common.noLive'));
       for (const k of Object.keys(inputs)) inputs[k].value = live[k] ?? '';
       updateVotePreview();
       return;
@@ -660,7 +664,7 @@
       if (e.ctrlKey || e.metaKey) {
         const m = T.match(Store.state, id);
         if (m.winner && calc.side && calc.side !== m.winnerSide && T.downstreamPlayed(Store.state, id).length) {
-          toast('Sonraki turda oynandı. Değişikliği kontrol panelinden yapın (C).');
+          toast(t('stage.playedLaterShort'));
           return;
         }
         closeVote();
@@ -717,7 +721,7 @@
     if (!show) return;
     badge.classList.toggle('offline', !!p.offline);
     const n = p.audience ? p.audience.a + p.audience.b : 0;
-    $('.vb-count', badge).textContent = p.offline ? 'Oylama bağlantısı yok' : `${n} oy`;
+    $('.vb-count', badge).textContent = p.offline ? t('stage.voteOffline') : t('stage.votesN', { n });
   }
 
   // ---------- Seyirci oylaması QR ekranı ----------
@@ -746,7 +750,7 @@
     const b = document.createElement('b');
     b.textContent = `${T.itemName(m.a)} – ${T.itemName(m.b)}`;
     const n = p.audience ? p.audience.a + p.audience.b : 0;
-    out.append(`Şu an oylamada (${T.label(m.id)}): `, b, ` · ${n} oy`);
+    out.append(t('stage.nowVoting', { m: T.label(m.id) }), b, ` · ${t('stage.votesN', { n })}`);
   }
 
   // ---------- Başlat ----------
@@ -765,7 +769,7 @@
   });
   announce();
   document.addEventListener('keydown', onKey);
-  window.addEventListener('store-error', () => toast('Durum kaydedilemedi (tarayıcı depolama alanı dolu olabilir).'));
+  window.addEventListener('store-error', () => toast(t('common.storeError')));
   setupIdleCursor();
 
   // Test ve teşhis için konsoldan erişim

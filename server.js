@@ -85,7 +85,7 @@ let T = null; // geçerli turnuva (Bracket.create)
 function loadTournament() {
   try {
     const { data } = readTournament();
-    T = data ? Bracket.create(data) : null;
+    T = data ? Bracket.create(data, { lang: data.lang || 'tr' }) : null;
   } catch (err) {
     console.error('  Turnuva dosyası hatalı:', err.message);
     T = null;

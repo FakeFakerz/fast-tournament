@@ -10,20 +10,22 @@
   <body>
     <header class="top">
       <div class="brand">
-        <h1>Turnuvayı düzenle</h1>
+        <h1 data-i18n="ed.heading">Turnuvayı düzenle</h1>
         <span id="fileInfo" class="pill"></span>
       </div>
       <div class="actions">
-        <a class="btn" href="index.html" target="kapisma-sahne">Sahne</a>
-        <a class="btn" href="control.html" target="kapisma-kontrol">Kontrol paneli</a>
+        <a class="btn" href="index.html" target="kapisma-sahne" data-i18n="ed.stage">Sahne</a>
+        <a class="btn" href="control.html" target="kapisma-kontrol" data-i18n="ctl.title">Kontrol paneli</a>
         <span class="sep"></span>
-        <button id="btnImport" type="button" title="Bir tournament.json dosyasını aç">JSON aç</button>
-        <button id="btnExport" type="button" title="Düzenlemeyi tournament.json olarak indir">JSON indir</button>
+        <button id="btnImport" type="button" data-i18n="ed.import" data-i18n-title="ed.importTip">JSON aç</button>
+        <button id="btnExport" type="button" data-i18n="ed.export" data-i18n-title="ed.exportTip">JSON indir</button>
         <span class="sep"></span>
-        <label class="check" title="Kaydederken bütün sonuçları ve oyları siler">
-          <input id="chkReset" type="checkbox" /> Sonuçları sıfırla
+        <label class="check" data-i18n-title="ed.resetTip">
+          <input id="chkReset" type="checkbox" /> <span data-i18n="ed.reset">Sonuçları sıfırla</span>
         </label>
-        <button id="btnSave" type="button" class="primary">Kaydet</button>
+        <button id="btnSave" type="button" class="primary" data-i18n="ed.save">Kaydet</button>
+        <span class="sep"></span>
+        <span class="lang-switch" data-lang-switch></span>
       </div>
       <input id="importFile" type="file" accept=".json,application/json" hidden />
     </header>
@@ -34,62 +36,70 @@
       <section class="panel">
         <div class="field-row">
           <label class="grow">
-            Etkinlik adı
-            <input id="title" type="text" placeholder="ör. Yılın en iyi filmi" autocomplete="off" />
+            <span data-i18n="ed.eventName">Etkinlik adı</span>
+            <input id="title" type="text" placeholder="ör. Yılın en iyi filmi" data-i18n-placeholder="ed.eventNamePh" autocomplete="off" />
           </label>
         </div>
 
         <div class="items-head">
-          <h2>Adaylar <span id="count" class="muted"></span></h2>
+          <h2><span data-i18n="ed.entries">Adaylar</span> <span id="count" class="muted"></span></h2>
           <div class="tools">
-            <button id="btnAdd" type="button" class="primary-outline">+ Aday ekle</button>
-            <button id="btnBulk" type="button" title="Birden çok görsel ya da video seçin: her dosya bir aday olur">Dosyalardan toplu ekle</button>
-            <button id="btnShuffle" type="button" title="Sırayı rastgele karıştır (eşleşmeler sıraya göre kurulur)">Karıştır</button>
-            <button id="btnSort" type="button" title="Ada göre sırala">A→Z</button>
+            <button id="btnAdd" type="button" class="primary-outline" data-i18n="ed.add">+ Aday ekle</button>
+            <button id="btnBulk" type="button" data-i18n="ed.bulk" data-i18n-title="ed.bulkTip">Dosyalardan toplu ekle</button>
+            <button id="btnShuffle" type="button" data-i18n="ed.shuffle" data-i18n-title="ed.shuffleTip">Karıştır</button>
+            <button id="btnSort" type="button" data-i18n-title="ed.sortTip">A→Z</button>
           </div>
           <input id="bulkFiles" type="file" accept="image/*,video/*" multiple hidden />
         </div>
-        <p class="hint">
+        <p class="hint" data-i18n="ed.orderHint">
           Eşleşmeler bu sıraya göre kurulur: 1. ile 2., 3. ile 4. aday karşılaşır. Kartları sürükleyerek sıralayabilirsiniz.
           Dosyaları sayfanın üstüne sürükleyip bırakırsanız her dosya yeni bir aday olur.
         </p>
 
         <div id="items" class="items"></div>
-        <div id="empty" class="empty hidden">
+        <div id="empty" class="empty hidden" data-i18n-html="ed.empty">
           Henüz aday yok. <b>+ Aday ekle</b> ile başlayın ya da görselleri bu sayfaya sürükleyip bırakın.
         </div>
       </section>
 
       <aside class="side">
         <section class="box">
-          <h2>Eşleşmeler</h2>
+          <h2 data-i18n="ed.pairs">Eşleşmeler</h2>
           <div id="summary" class="summary"></div>
           <ol id="pairs" class="pairs"></ol>
         </section>
 
         <details class="box" id="uiBox">
-          <summary><h2>Sahne görünümü</h2></summary>
+          <summary><h2 data-i18n="ed.appearance">Sahne görünümü</h2></summary>
           <div class="ui-slots" id="uiSlots"></div>
           <label>
-            Seyirci oylama sayfasının adresi
+            <span data-i18n="ed.votingUrl">Seyirci oylama sayfasının adresi</span>
             <input id="votingUrl" type="url" placeholder="https://kullanici.github.io/fast-tournament/" autocomplete="off" />
           </label>
           <label>
-            Tur adları <span class="muted">(isteğe bağlı, ilk turdan finale, virgülle)</span>
-            <input id="roundNames" type="text" placeholder="ör. Grup, Çeyrek final, Yarı final, Final" autocomplete="off" />
+            <span><span data-i18n="ed.roundNames">Tur adları</span> <span class="muted" data-i18n="ed.roundNamesHint">(isteğe bağlı, ilk turdan finale, virgülle)</span></span>
+            <input id="roundNames" type="text" placeholder="ör. Grup, Çeyrek final, Yarı final, Final" data-i18n-placeholder="ed.roundNamesPh" autocomplete="off" />
+          </label>
+          <label>
+            <span><span data-i18n="ed.eventLang">Etkinlik dili</span> <span class="muted" data-i18n="ed.eventLangHint">(dil seçmemiş ekranlar ve seyirci oylama başlıkları)</span></span>
+            <select id="eventLang">
+              <option value="" data-i18n="ed.langAuto">Otomatik (tarayıcı dili)</option>
+              <option value="tr">Türkçe</option>
+              <option value="en">English</option>
+            </select>
           </label>
         </details>
       </aside>
     </main>
 
-    <div id="dropZone" class="drop hidden"><div>Dosyaları bırakın: her dosya yeni bir aday olur</div></div>
+    <div id="dropZone" class="drop hidden"><div data-i18n="ed.dropHere">Dosyaları bırakın: her dosya yeni bir aday olur</div></div>
 
     <!-- Medya kütüphanesi -->
-    <div id="library" class="modal-back hidden" role="dialog" aria-label="Medya kütüphanesi">
+    <div id="library" class="modal-back hidden" role="dialog" data-i18n-aria="ed.library">
       <div class="modal">
         <div class="modal-head">
-          <h2>Medya kütüphanesi <span class="muted">(media/ klasörü)</span></h2>
-          <button type="button" id="libClose">Kapat</button>
+          <h2><span data-i18n="ed.libTitle">Medya kütüphanesi</span> <span class="muted" data-i18n="ed.libFolder">(media/ klasörü)</span></h2>
+          <button type="button" id="libClose" data-i18n="ed.close">Kapat</button>
         </div>
         <div id="libList" class="lib"></div>
       </div>
@@ -99,32 +109,33 @@
 
     <template id="itemTpl">
       <article class="item" draggable="true">
-        <div class="pos" title="Sürükleyerek taşıyın"><span class="n"></span><span class="grip">⋮⋮</span></div>
+        <div class="pos" data-i18n-title="ed.dragTip"><span class="n"></span><span class="grip">⋮⋮</span></div>
         <div class="preview">
           <img class="pv-img" alt="" />
           <video class="pv-video" muted loop playsinline preload="metadata"></video>
           <img class="pv-logo" alt="" />
-          <span class="pv-empty">Görsel yok</span>
+          <span class="pv-empty" data-i18n="ctl.noImage">Görsel yok</span>
         </div>
         <div class="body">
           <div class="name-row">
-            <input class="name" type="text" placeholder="Aday adı" autocomplete="off" />
-            <button class="up icon" type="button" title="Yukarı taşı">↑</button>
-            <button class="down icon" type="button" title="Aşağı taşı">↓</button>
-            <button class="del icon danger-outline" type="button" title="Adayı sil">✕</button>
+            <input class="name" type="text" data-i18n-placeholder="ed.namePh" autocomplete="off" />
+            <button class="up icon" type="button" data-i18n-title="ed.up">↑</button>
+            <button class="down icon" type="button" data-i18n-title="ed.down">↓</button>
+            <button class="del icon danger-outline" type="button" data-i18n-title="ed.delete">✕</button>
           </div>
           <div class="id-row muted">id: <code class="id"></code></div>
           <div class="slots"></div>
           <div class="opts">
-            <label class="check"><input class="fit" type="checkbox" /> Görseli kırpmadan göster</label>
-            <label class="check" title="Koyu renkli logolar koyu arka planda kaybolmasın"><input class="outline" type="checkbox" /> Logoya beyaz kontur</label>
-            <label class="focus-l">Odak <input class="focus" type="range" min="0" max="100" step="1" /></label>
+            <label class="check"><input class="fit" type="checkbox" /> <span data-i18n="ed.fit">Görseli kırpmadan göster</span></label>
+            <label class="check" data-i18n-title="ed.outlineTip"><input class="outline" type="checkbox" /> <span data-i18n="ed.outline">Logoya beyaz kontur</span></label>
+            <label class="focus-l"><span data-i18n="ed.focus">Odak</span> <input class="focus" type="range" min="0" max="100" step="1" /></label>
           </div>
         </div>
       </article>
     </template>
 
     <script src="js/bracket.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/editor.js"></script>
   </body>
 </html>

@@ -10,7 +10,8 @@
   const $$ = (s, root = document) => [...root.querySelectorAll(s)];
   const cards = { a: $('.game[data-side="a"]'), b: $('.game[data-side="b"]') };
   const inputs = Object.fromEntries($$('[data-field]').map((i) => [i.dataset.field, i]));
-  const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString('tr-TR');
+  const fmt = (n) => (Math.round(n * 10) / 10).toLocaleString(I18n.locale);
+  const t = I18n.t;
 
   try {
     await Store.init({ seed: false });
@@ -22,6 +23,8 @@
     return;
   }
   const T = Store.T;
+  I18n.switcher($('[data-lang-switch]'));
+  document.title = t('rem.docTitle', { title: T.title || 'Kapışma' });
   let armed = null; // { side, id, timer }
   let lastPong = 0;
   let stageInfo = null;
@@ -35,13 +38,13 @@
     $('#noServer').classList.toggle('hidden', n.enabled);
     $('#pin').classList.toggle('hidden', !n.enabled || n.local || !n.pinError);
     const chip = $('#view');
-    if (!n.connected) chip.textContent = 'bağlantı yok';
-    else if (!stageAlive) chip.textContent = 'sahne kapalı';
+    if (!n.connected) chip.textContent = t('rem.noConn');
+    else if (!stageAlive) chip.textContent = t('rem.stageOff');
     else {
-      const v = { match: 'maç', bracket: 'ağaç', champion: 'şampiyon', qr: 'QR' }[stageInfo && stageInfo.view] || '';
-      chip.textContent = `sahne · ${v}${stageInfo && !stageInfo.muted ? ' · 🔊' : ''}`;
+      const v = stageInfo && stageInfo.view ? t('rem.view.' + stageInfo.view) : '';
+      chip.textContent = `${t('rem.stage')} · ${v}${stageInfo && !stageInfo.muted ? ' · 🔊' : ''}`;
     }
-    $('#mute').textContent = stageInfo && !stageInfo.muted ? 'Sesi kapat' : 'Sesi aç';
+    $('#mute').textContent = stageInfo && !stageInfo.muted ? t('common.soundOff') : t('common.soundOn');
   }
   Store.onNet(renderConn);
 
@@ -54,8 +57,8 @@
     const v = $('#pinInput').value.trim();
     if (!v) return;
     const ok = await Store.checkPin(v);
-    $('#pinErr').textContent = ok ? '' : 'PIN yanlış.';
-    if (ok) toast('Bağlandı');
+    $('#pinErr').textContent = ok ? '' : t('rem.pinWrong');
+    if (ok) toast(t('rem.connected'));
   }
 
   Store.onCommand((cmd, payload) => {
@@ -78,27 +81,27 @@
     const m = T.match(s, s.current);
     $('#title').textContent = `${T.label(m.id)} · ${m.roundName}`;
     const done = T.matches(s).filter((x) => !x.bye && x.winner).length;
-    $('#sub').textContent = m.theme ? `${m.theme} · ${done}/${T.playableCount}` : `${done}/${T.playableCount} maç oynandı`;
+    $('#sub').textContent = m.theme ? `${m.theme} · ${done}/${T.playableCount}` : t('ctl.played', { done, total: T.playableCount });
 
     for (const side of ['a', 'b']) fillCard(cards[side], m, side);
 
     const res = $('#result');
     res.replaceChildren();
     if (m.winner) {
-      res.append('Tura çıktı: ');
+      res.append(t('stage.advance') + ': ');
       const b = document.createElement('b');
       b.textContent = T.itemName(m.winner);
-      res.append(b, ' · değiştirmek için diğer adaya iki kez dokunun');
+      res.append(b, ' · ' + t('rem.changeHint'));
     } else if (m.status === 'pending') {
-      res.textContent = 'Rakipler henüz belli değil.';
+      res.textContent = t('ctl.statusPending');
     } else {
-      res.textContent = 'Kazananı seçmek için adaya iki kez dokunun.';
+      res.textContent = t('rem.pickHint');
     }
 
     $('#prev').disabled = s.view === 'match' && !T.prevId(s.current);
-    $('#next').textContent = s.view === 'bracket' || s.view === 'qr' ? 'Maça dön ▶' : s.current === T.total && m.winner ? 'Şampiyon ▶' : 'Sonraki ▶';
-    $('#bracket').textContent = s.view === 'bracket' ? 'Maç' : 'Ağaç';
-    $('#qr').textContent = s.view === 'qr' ? 'Maç' : 'QR';
+    $('#next').textContent = s.view === 'bracket' || s.view === 'qr' ? t('rem.backToMatch') : s.current === T.total && m.winner ? t('rem.toChampion') : t('ctl.next');
+    $('#bracket').textContent = s.view === 'bracket' ? t('ctl.vMatch') : t('ctl.vBracket');
+    $('#qr').textContent = s.view === 'qr' ? t('ctl.vMatch') : 'QR';
 
     // Oy alanları: maç değişince ya da başka cihazdan oy gelince güncelle (yazarken değil)
     const typing = document.activeElement && document.activeElement.dataset && document.activeElement.dataset.field;
@@ -139,10 +142,10 @@
     }
     nm.textContent = T.itemName(gid);
     act.textContent = isArmed
-      ? 'Onaylamak için tekrar dokun'
+      ? t('rem.tapAgain')
       : m.winner === gid
-        ? 'Tura çıktı'
-        : `${side.toUpperCase()} kazandı`;
+        ? t('stage.advance')
+        : t(side === 'a' ? 'ctl.aWon' : 'ctl.bWon');
     const a = Store.artFor(gid);
     const image = Media.imageUrl(gid);
     bg.style.backgroundImage = image ? `url("${image.replace(/"/g, '%22')}")` : '';
@@ -167,7 +170,7 @@
       const s = Store.state;
       const m = T.match(s, s.current);
       if (m.status === 'pending') return;
-      if (m.winner && m.winnerSide === side) return toast('Bu aday zaten tura çıktı.');
+      if (m.winner && m.winnerSide === side) return toast(t('rem.alreadyWon'));
       if (armed && armed.id === m.id && armed.side === side) {
         clearArmed();
         const r = Actions.mark(m.id, side, (cleared, mm) => window.confirm(Actions.changeWarning(cleared, mm)));
@@ -202,7 +205,7 @@
   function complement(src, dst) {
     const n = Number(src.value.replace(',', '.'));
     if (src.value.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100) {
-      dst.value = String(Math.round((100 - n) * 100) / 100).replace('.', ',');
+      dst.value = String(Math.round((100 - n) * 100) / 100).replace('.', I18n.decimal);
     }
     updateCalc();
   }
@@ -217,14 +220,14 @@
     const calc = Bracket.computeWinner(readVotes());
     out.replaceChildren();
     if (!calc) {
-      out.textContent = 'Puan = (seyirci % + jüri %) / 2. Beraberlikte jüri kazanır.';
+      out.textContent = t('rem.rule');
       return;
     }
-    out.append(`A %${fmt(calc.scoreA)} – B %${fmt(calc.scoreB)} → `);
+    out.append(`A ${t('common.pct', { v: fmt(calc.scoreA) })} – B ${t('common.pct', { v: fmt(calc.scoreB) })} → `);
     const b = document.createElement('b');
     b.textContent = calc.side
-      ? T.itemName(calc.side === 'a' ? m.a : m.b) + (calc.tieBreak ? ' (jüri)' : '')
-      : 'belirsiz';
+      ? T.itemName(calc.side === 'a' ? m.a : m.b) + (calc.tieBreak ? t('common.tieJury') : '')
+      : t('common.noWinner');
     out.append(b);
     for (const w of calc.warnings) {
       const sp = document.createElement('span');
@@ -236,17 +239,17 @@
 
   $('#liveVotes').addEventListener('click', () => {
     const live = Actions.liveVotes(Store.state.current);
-    if (!live) return toast('Bu maç için canlı oy yok.');
+    if (!live) return toast(t('common.noLive'));
     for (const k of Object.keys(inputs)) inputs[k].value = live[k] ?? '';
     updateCalc();
-    toast('Canlı oylar alındı');
+    toast(t('rem.liveTaken'));
   });
   $('#saveVotes').addEventListener('click', () => {
     const v = readVotes();
-    if (!Bracket.computeWinner(v)) return toast('Önce oyları girin.');
+    if (!Bracket.computeWinner(v)) return toast(t('ctl.enterVotesFirst'));
     Actions.saveVotes(Store.state.current, v);
     document.activeElement && document.activeElement.blur && document.activeElement.blur();
-    toast('Oylar sahnede gösteriliyor');
+    toast(t('rem.votesShown'));
   });
   $('#confirmVotes').addEventListener('click', () => {
     const r = Actions.confirmComputed(Store.state.current, readVotes(), (cleared, mm) =>

@@ -18,8 +18,10 @@
     return;
   }
   const T = Store.T;
-  document.title = `Kontrol paneli · ${T.title || 'Kapışma'}`;
-  $('#title').textContent = `Kontrol paneli · ${T.title || 'Kapışma'}`;
+  const t = I18n.t;
+  document.title = t('ctl.docTitle', { title: T.title || 'Kapışma' });
+  $('#title').textContent = document.title;
+  I18n.switcher($('[data-lang-switch]'));
 
   let selectedId = Store.state.current;
   let editedId = null; // inputların doldurulduğu maç
@@ -28,7 +30,7 @@
 
   const list = $('#matchList');
   const inputs = Object.fromEntries($$('[data-field]').map((i) => [i.dataset.field, i]));
-  const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString('tr-TR');
+  const fmt = (n) => (Math.round(n * 100) / 100).toLocaleString(I18n.locale);
 
   // ---------- Liste ----------
   function renderList() {
@@ -47,8 +49,8 @@
       const byes = ids.length - pids.length;
       h.firstChild.textContent =
         `${all[ids[0] - 1].roundName}` +
-        (nos.length ? ` · Maç ${nos[0]}${nos.length > 1 ? '–' + nos[nos.length - 1] : ''}` : '') +
-        (byes ? ` · ${byes} bay` : '');
+        (nos.length ? ` · ${t('ctl.matchRange', { from: nos[0], to: nos.length > 1 ? '–' + nos[nos.length - 1] : '' })}` : '') +
+        (byes ? ` · ${t('ctl.byesN', { n: byes })}` : '');
       wrap.appendChild(h);
       const rows = document.createElement('div');
       rows.className = 'rows';
@@ -59,7 +61,7 @@
     list.replaceChildren(frag);
     const done = all.filter((m) => !m.bye && m.winner).length;
     const champ = T.champion(s);
-    $('#progress').textContent = champ ? `Şampiyon: ${T.itemName(champ)}` : `${done}/${T.playableCount} maç oynandı`;
+    $('#progress').textContent = champ ? t('ctl.championIs', { name: T.itemName(champ) }) : t('ctl.played', { done, total: T.playableCount });
   }
 
   function rowFor(m, s) {
@@ -77,29 +79,29 @@
     let tagText = '';
     let tagCls = 'tag';
     if (m.id === s.current) {
-      tagText = s.view === 'match' ? 'SAHNEDE' : 'SIRADA';
+      tagText = s.view === 'match' ? t('ctl.tagLive') : t('ctl.tagNext');
       tagCls += ' live';
-    } else if (m.bye) tagText = 'bay';
+    } else if (m.bye) tagText = t('ctl.tagBye');
     else if (m.status === 'done') tagText = '✓';
-    else if (m.status === 'pending') tagText = 'bekliyor';
+    else if (m.status === 'pending') tagText = t('ctl.tagWaiting');
     row.append(num, a, vs, b, span(tagCls, tagText));
     if (m.bye) {
-      row.title = 'Rakibi yok: oynanmadan sonraki tura geçer';
+      row.title = t('ctl.byeTip');
       row.disabled = true;
       return row;
     }
-    row.title = 'Tıkla: düzenle · Çift tıkla: sahnede aç';
+    row.title = t('ctl.rowTip');
     row.addEventListener('click', () => select(m.id));
     row.addEventListener('dblclick', () => {
       Actions.goto(m.id);
-      log(`${T.label(m.id)} sahnede açıldı`);
+      log(t('ctl.logShown', { m: T.label(m.id) }));
     });
     return row;
   }
 
   function gameSpan(m, side) {
     const gid = m[side];
-    if (!gid) return span('g tbd', m.bye ? 'rakipsiz' : T.sourceLabel(Store.state, m, side));
+    if (!gid) return span('g tbd', m.bye ? t('ctl.noOpponent') : T.sourceLabel(Store.state, m, side));
     const cls = m.bye ? 'g' : m.winner ? (m.winner === gid ? 'g win' : 'g lose') : 'g';
     const el = span(cls, T.itemName(gid));
     el.title = T.itemName(gid);
@@ -123,7 +125,7 @@
   function renderEditor(forceInputs) {
     const s = Store.state;
     const m = T.match(s, selectedId);
-    $('#edKicker').textContent = `${m.roundName}${m.id === s.current ? ' · sahnedeki maç' : ''}`;
+    $('#edKicker').textContent = `${m.roundName}${m.id === s.current ? ' · ' + t('ctl.onStage') : ''}`;
     $('#edTitle').textContent = T.label(m.id);
     $('#edTheme').textContent = m.theme || '';
 
@@ -134,7 +136,7 @@
       card.classList.toggle('is-win', !!m.winner && m.winner === gid);
       const thumb = $('.thumb', card);
       const img = $('img', thumb);
-      $('.thumb-fallback', thumb).textContent = gid ? 'Görsel yok' : '?';
+      $('.thumb-fallback', thumb).textContent = gid ? t('ctl.noImage') : '?';
       loadThumb(thumb, img, gid);
       $('.pick', card).disabled = m.status === 'pending';
       card.dataset.game = gid || '';
@@ -220,7 +222,7 @@
       const gid = card.dataset.game;
       if (!gid) return;
       Store.setArt(gid, null);
-      log(`${T.itemName(gid)}: görsel ayarı sıfırlandı`);
+      log(t('ctl.logArtReset', { name: T.itemName(gid) }));
     });
   }
 
@@ -243,17 +245,17 @@
     const calc = Bracket.computeWinner(readVotes());
     out.replaceChildren();
     if (!calc) {
-      out.textContent = 'Seyirci yüzdesi ve jüri oylarını girin; kazanan %50/%50 kuralıyla hesaplanır.';
+      out.textContent = t('ctl.calcHint');
       return;
     }
     const pieces = [];
-    if (calc.audPctA !== null) pieces.push(`Seyirci ${fmt(calc.audPctA)} / ${fmt(calc.audPctB)}`);
-    if (calc.juryPctA !== null) pieces.push(`Jüri ${fmt(calc.juryPctA)} / ${fmt(calc.juryPctB)}`);
-    out.append(`${pieces.join(' · ')} → Puan A %${fmt(calc.scoreA)} – B %${fmt(calc.scoreB)}. Kazanan: `);
+    if (calc.audPctA !== null) pieces.push(t('ctl.calcAud', { a: fmt(calc.audPctA), b: fmt(calc.audPctB) }));
+    if (calc.juryPctA !== null) pieces.push(t('ctl.calcJury', { a: fmt(calc.juryPctA), b: fmt(calc.juryPctB) }));
+    out.append(`${pieces.join(' · ')} → ${t('ctl.calcScore', { a: t('common.pct', { v: fmt(calc.scoreA) }), b: t('common.pct', { v: fmt(calc.scoreB) }) })} `);
     const b = document.createElement('b');
     b.textContent = calc.side
-      ? T.itemName(calc.side === 'a' ? m.a : m.b) + (calc.tieBreak ? ' (beraberlik → jüri oyu)' : '')
-      : 'belirsiz';
+      ? T.itemName(calc.side === 'a' ? m.a : m.b) + (calc.tieBreak ? t('common.tieJury') : '')
+      : t('common.noWinner');
     out.append(b);
     for (const w of calc.warnings) out.append(span('warn', w));
   }
@@ -262,16 +264,16 @@
     const el = $('#edStatus');
     el.replaceChildren();
     if (m.winner) {
-      el.append(`Sonuç: ${T.itemName(m.winner)} tura çıktı. `);
+      el.append(t('ctl.statusDone', { name: T.itemName(m.winner) }) + ' ');
     } else if (m.status === 'pending') {
-      el.append('Rakipler henüz belli değil. ');
+      el.append(t('ctl.statusPending') + ' ');
     }
     if (m.next) {
       const nm = T.match(s, m.next.id);
-      el.append(`Kazanan ${T.label(nm.id)} maçına (${nm.roundName}) gider. `);
+      el.append(t('ctl.statusNext', { m: T.label(nm.id), round: nm.roundName }) + ' ');
       const played = T.downstreamPlayed(s, m.id);
       if (m.winner && played.length) {
-        el.append(span('warn', `Sonraki turlarda oynandı: ${played.map(T.label).join(', ')}. Sonucu değiştirirseniz bunlar silinir.`));
+        el.append(span('warn', t('ctl.statusPlayed', { list: played.map(T.label).join(', ') })));
       }
     }
   }
@@ -294,7 +296,7 @@
   function complement(src, dst) {
     const n = Number(src.value.replace(',', '.'));
     if (src.value.trim() !== '' && Number.isFinite(n) && n >= 0 && n <= 100) {
-      dst.value = String(Math.round((100 - n) * 100) / 100).replace('.', ',');
+      dst.value = String(Math.round((100 - n) * 100) / 100).replace('.', I18n.decimal);
     }
     updateCalc();
   }
@@ -303,18 +305,18 @@
 
   $('#btnLive').addEventListener('click', () => {
     const live = Actions.liveVotes(selectedId);
-    if (!live) return log('Bu maç için canlı oy yok.', true);
+    if (!live) return log(t('common.noLive'), true);
     for (const k of Object.keys(inputs)) inputs[k].value = live[k] ?? '';
     updateCalc();
-    log(`${T.label(selectedId)}: canlı oylar alındı`);
+    log(t('ctl.logLive', { m: T.label(selectedId) }));
   });
   function renderLive() {
     $('#edLive').textContent = Actions.liveText(selectedId);
   }
   $('#btnSaveVotes').addEventListener('click', () => {
-    if (!Bracket.computeWinner(readVotes())) return log('Önce oyları girin.', true);
+    if (!Bracket.computeWinner(readVotes())) return log(t('ctl.enterVotesFirst'), true);
     Actions.saveVotes(selectedId, readVotes());
-    log(`${T.label(selectedId)}: oylar kaydedildi`);
+    log(t('ctl.logVotes', { m: T.label(selectedId) }));
   });
   $('#btnConfirm').addEventListener('click', () => {
     const r = Actions.confirmComputed(selectedId, readVotes(), confirmChange);
@@ -331,15 +333,15 @@
     if (!m.winner) return;
     const played = T.downstreamPlayed(Store.state, m.id);
     const msg = played.length
-      ? `${T.label(m.id)} sonucu silinecek. Sonraki turlarda oynanmış ${played.map(T.label).join(', ')} sonuçları da silinir. Devam edilsin mi?`
-      : `${T.label(m.id)} sonucu silinsin mi?`;
+      ? t('ctl.clearChain', { m: T.label(m.id), list: played.map(T.label).join(', ') })
+      : t('ctl.clearOne', { m: T.label(m.id) });
     if (!window.confirm(msg)) return;
     const r = Actions.clear(m.id);
     log(r.message, !r.ok);
   });
   $('#btnShow').addEventListener('click', () => {
     Actions.goto(selectedId);
-    log(`${T.label(selectedId)} sahnede açıldı`);
+    log(t('ctl.logShown', { m: T.label(selectedId) }));
   });
 
   // ---------- Araç çubuğu ----------
@@ -350,20 +352,20 @@
   $$('.seg [data-view]').forEach((b) => b.addEventListener('click', () => Actions.setView(b.dataset.view)));
   $('#btnOpenStage').addEventListener('click', () => {
     const w = window.open('index.html', 'kapisma-sahne');
-    if (!w) log('Açılır pencere engellendi.', true);
+    if (!w) log(t('ctl.popupBlocked'), true);
   });
   $('#btnExportJson').addEventListener('click', () => {
-    download(`turnuva-sonuclari-${stamp()}.json`, T.exportJSON(Store.state), 'application/json');
-    log('JSON indirildi');
+    download(`${t('ctl.exportName')}-${stamp()}.json`, T.exportJSON(Store.state), 'application/json');
+    log(t('ctl.logJson'));
   });
   $('#btnExportCsv').addEventListener('click', () => {
     // BOM: Excel'in Türkçe karakterleri doğru okuması için
-    download(`turnuva-sonuclari-${stamp()}.csv`, '﻿' + T.exportCSV(Store.state), 'text/csv;charset=utf-8');
-    log('CSV indirildi');
+    download(`${t('ctl.exportName')}-${stamp()}.csv`, '﻿' + T.exportCSV(Store.state), 'text/csv;charset=utf-8');
+    log(t('ctl.logCsv'));
   });
   $('#btnExportArt').addEventListener('click', async () => {
     const art = Store.pendingArt();
-    if (!Object.keys(art).length) return log('Kaydedilecek yeni görsel ayarı yok.');
+    if (!Object.keys(art).length) return log(t('ctl.artNothing'));
     try {
       const r = await fetch('api/admin/art', {
         method: 'POST',
@@ -373,20 +375,20 @@
       const d = await r.json().catch(() => ({}));
       if (!r.ok || !d.ok) throw new Error(d.error || `HTTP ${r.status}`);
       Store.clearLocalArt();
-      log('Görsel ayarları turnuva dosyasına kaydedildi');
+      log(t('ctl.artSaved'));
     } catch (err) {
-      log(`Görsel ayarları kaydedilemedi (${err.message}). Sunucu bu bilgisayarda çalışıyor olmalı.`, true);
+      log(t('ctl.artFailed', { err: err.message }), true);
     }
   });
   $('#btnReset').addEventListener('click', () => {
     const ok = window.confirm(
-      'Turnuvayı sıfırlamak istediğinize emin misiniz?\n\nBütün sonuçlar ve oylar silinir, ilk maça dönülür. Bu işlem geri alınamaz.\n(Önce "Sonuçları dışa aktar" ile yedek almanız önerilir.)'
+      t('ctl.resetConfirm')
     );
     if (!ok) return;
     Store.reset();
     selectedId = T.firstId;
     renderAll(true);
-    log('Turnuva sıfırlandı');
+    log(t('ctl.logReset'));
   });
 
   function download(name, text, type) {
@@ -413,8 +415,8 @@
   function log(text, isErr) {
     if (!text) return;
     const li = document.createElement('li');
-    const t = new Date().toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-    li.textContent = `${t} · ${text}`;
+    const time = new Date().toLocaleTimeString(I18n.locale, { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    li.textContent = `${time} · ${text}`;
     if (isErr) li.className = 'err';
     const ol = $('#log');
     ol.prepend(li);
@@ -463,6 +465,9 @@
       case 'm':
         Store.send('mute');
         break;
+      case 'l':
+        I18n.toggle();
+        break;
     }
   });
 
@@ -498,11 +503,11 @@
     el.classList.toggle('ok', alive);
     el.classList.toggle('bad', !alive);
     if (alive && stageInfo) {
-      const v = { match: 'maç ekranı', bracket: 'eleme ağacı', champion: 'şampiyon ekranı', qr: 'QR ekranı' }[stageInfo.view] || '';
-      el.textContent = `Sahne bağlı · ${v} · ${T.label(stageInfo.current)} · ${stageInfo.muted ? 'ses kapalı' : 'ses açık'}`;
-      $('#btnMute').textContent = stageInfo.muted ? 'Sesi aç' : 'Sesi kapat';
+      const v = stageInfo.view ? t('ctl.view.' + stageInfo.view) : '';
+      el.textContent = t('ctl.stageOk', { view: v, m: T.label(stageInfo.current), sound: stageInfo.muted ? t('ctl.soundOffState') : t('ctl.soundOnState') });
+      $('#btnMute').textContent = stageInfo.muted ? t('common.soundOn') : t('common.soundOff');
     } else {
-      el.textContent = 'Sahne penceresi bulunamadı';
+      el.textContent = t('ctl.stageMissing');
     }
   }
 
@@ -520,8 +525,8 @@
     el.classList.remove('hidden');
     el.classList.toggle('bad', !n.connected);
     el.textContent = n.urls.length
-      ? `Telefon: ${n.urls[0]}/kumanda.html · PIN ${n.pin}`
-      : `Telefon kumandası için Wi-Fi'ye bağlanın · PIN ${n.pin}`;
+      ? t('ctl.phone', { url: `${n.urls[0]}/kumanda.html`, pin: n.pin })
+      : t('ctl.phoneNoWifi', { pin: n.pin });
     el.title = n.urls.map((u) => u + '/kumanda.html').join('\n');
   }
   Store.onNet(renderPhone);

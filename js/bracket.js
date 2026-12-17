@@ -39,6 +39,59 @@
   // Sahne ekranları: maç, eleme ağacı, şampiyon, seyirci oylaması QR ekranı
   const VIEWS = ['match', 'bracket', 'champion', 'qr'];
 
+  // ---------- Dil (tr / en) ----------
+  // Turnuva mantığının ürettiği metinler: tur adları, maç adları, uyarılar, dışa aktarma başlıkları.
+  // Arayüz metinleri js/i18n.js içindedir.
+  const TEXT = {
+    tr: {
+      firstRound: 'İlk tur', final: 'Final', semi: 'Yarı final', quarter: 'Çeyrek final', roundOf: 'Son {n}',
+      match: 'Maç {n}', bye: 'Bay', winnerOf: '{m} kazananı',
+      hMarked: '{m} işaretlendi', hChanged: '{m} sonucu değişti', hCleared: '{m} sonucu silindi',
+      errBye: '{m}: bu adayın rakibi yok, oynanmadan tur atlar.',
+      errPending: '{m} henüz hazır değil: rakipler belli olmadı.',
+      errSide: 'Geçersiz taraf: {s}', errId: 'Geçersiz maç numarası: {id}', errView: 'Geçersiz ekran: {v}',
+      invalid: 'Geçersiz turnuva verisi:',
+      vItems: 'tournament.json içinde "items" dizisi olmalı.', vMin: 'En az 2 aday gerekli.',
+      vMax: 'En fazla {max} aday desteklenir (şu an {n}).', vNoId: "Id'si olmayan aday var.",
+      vDup: "Aday id'si tekrar ediyor: {id}", vMatches: '"matches" bir dizi olmalı.',
+      vPow2: "İlk tur maç sayısı 2'nin kuvveti olmalı (şu an {n}). Baylar için b: null yazın.",
+      vEmpty: '{i}. maçta hiç aday yok.', vUnknown: '{i}. maç: bilinmeyen aday "{id}".', vTwice: 'Aday birden fazla maçta: {id}',
+      wSum: 'Seyirci yüzdeleri toplamı {s}; oranlandı.', wNoAud: 'Seyirci sonucu girilmedi; yalnızca jüri oyu sayıldı.',
+      wOdd: 'Jüri sayısı tek olmalı (şu an {n}).', wNoJury: 'Jüri oyu girilmedi; yalnızca seyirci sonucu sayıldı.',
+      wTie: 'Tam beraberlik: kazananı operatör seçmeli.',
+      csv: ['Maç', 'Tur', 'Ortak nokta', 'Aday A', 'Aday B', 'Kazanan', 'Seyirci A %', 'Seyirci B %', 'Jüri A', 'Jüri B', 'Puan A %', 'Puan B %', 'Aday A id', 'Aday B id', 'Kazanan id', 'Zaman'],
+    },
+    en: {
+      firstRound: 'First round', final: 'Final', semi: 'Semi-final', quarter: 'Quarter-final', roundOf: 'Round of {n}',
+      match: 'Match {n}', bye: 'Bye', winnerOf: 'Winner of {m}',
+      hMarked: '{m} decided', hChanged: '{m} result changed', hCleared: '{m} result cleared',
+      errBye: '{m}: this entry has no opponent and advances without playing.',
+      errPending: '{m} is not ready yet: the opponents are not known.',
+      errSide: 'Invalid side: {s}', errId: 'Invalid match number: {id}', errView: 'Invalid screen: {v}',
+      invalid: 'Invalid tournament data:',
+      vItems: 'tournament.json must contain an "items" array.', vMin: 'At least 2 entries are required.',
+      vMax: 'At most {max} entries are supported (currently {n}).', vNoId: 'An entry has no id.',
+      vDup: 'Duplicate entry id: {id}', vMatches: '"matches" must be an array.',
+      vPow2: 'The number of first-round matches must be a power of two (currently {n}). Use b: null for byes.',
+      vEmpty: 'Match {i} has no entries.', vUnknown: 'Match {i}: unknown entry "{id}".', vTwice: 'Entry appears in more than one match: {id}',
+      wSum: 'Audience percentages add up to {s}; normalised.', wNoAud: 'No audience result entered; only jury votes counted.',
+      wOdd: 'The jury should have an odd number of members (currently {n}).', wNoJury: 'No jury votes entered; only the audience result counted.',
+      wTie: 'Exact tie: the operator must pick the winner.',
+      csv: ['Match', 'Round', 'Subtitle', 'Entry A', 'Entry B', 'Winner', 'Audience A %', 'Audience B %', 'Jury A', 'Jury B', 'Score A %', 'Score B %', 'Entry A id', 'Entry B id', 'Winner id', 'Time'],
+    },
+  };
+  let LANG = 'tr';
+  function setLang(l) {
+    if (TEXT[l]) LANG = l;
+    return LANG;
+  }
+  function tx(key, params, lang) {
+    const d = TEXT[lang || LANG] || TEXT.tr;
+    let s = d[key] !== undefined ? d[key] : TEXT.tr[key];
+    if (typeof s === 'string' && params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined ? params[k] : m));
+    return s;
+  }
+
   function nextPow2(n) {
     let p = 1;
     while (p < n) p *= 2;
@@ -80,26 +133,26 @@
   function validate(data) {
     const errors = [];
     const items = itemsOf(data);
-    if (!items) return ['tournament.json içinde "items" dizisi olmalı.'];
-    if (items.length < 2) errors.push('En az 2 aday gerekli.');
-    if (items.length > MAX_ITEMS) errors.push(`En fazla ${MAX_ITEMS} aday desteklenir (şu an ${items.length}).`);
+    if (!items) return [tx('vItems')];
+    if (items.length < 2) errors.push(tx('vMin'));
+    if (items.length > MAX_ITEMS) errors.push(tx('vMax', { max: MAX_ITEMS, n: items.length }));
     const ids = new Set();
     for (const g of items) {
-      if (!g || typeof g.id !== 'string' || !g.id) errors.push("Id'si olmayan aday var.");
-      else if (ids.has(g.id)) errors.push(`Aday id'si tekrar ediyor: ${g.id}`);
+      if (!g || typeof g.id !== 'string' || !g.id) errors.push(tx('vNoId'));
+      else if (ids.has(g.id)) errors.push(tx('vDup', { id: g.id }));
       else ids.add(g.id);
     }
     if (data.matches != null) {
-      if (!Array.isArray(data.matches)) return errors.concat('"matches" bir dizi olmalı.');
+      if (!Array.isArray(data.matches)) return errors.concat(tx('vMatches'));
       const n = data.matches.length;
-      if (n < 1 || (n & (n - 1)) !== 0) errors.push(`İlk tur maç sayısı 2'nin kuvveti olmalı (şu an ${n}). Baylar için b: null yazın.`);
+      if (n < 1 || (n & (n - 1)) !== 0) errors.push(tx('vPow2', { n }));
       const used = new Set();
       data.matches.forEach((m, i) => {
         const sides = [m && m.a, m && m.b].filter((x) => x !== null && x !== undefined && x !== '');
-        if (!sides.length) errors.push(`${i + 1}. maçta hiç aday yok.`);
+        if (!sides.length) errors.push(tx('vEmpty', { i: i + 1 }));
         for (const gid of sides) {
-          if (!ids.has(gid)) errors.push(`${i + 1}. maç: bilinmeyen aday "${gid}".`);
-          else if (used.has(gid)) errors.push(`Aday birden fazla maçta: ${gid}`);
+          if (!ids.has(gid)) errors.push(tx('vUnknown', { i: i + 1, id: gid }));
+          else if (used.has(gid)) errors.push(tx('vTwice', { id: gid }));
           used.add(gid);
         }
       });
@@ -108,13 +161,13 @@
   }
 
   /** Tur adı: sondan sayarak Final, Yarı final, Çeyrek final, Son 16, ... */
-  function defaultRoundName(r, rounds, hasByes) {
+  function defaultRoundName(r, rounds, hasByes, lang) {
     const entrants = 2 ** (rounds - r);
-    if (r === 0 && hasByes && entrants > 2) return 'İlk tur';
-    if (entrants === 2) return 'Final';
-    if (entrants === 4) return 'Yarı final';
-    if (entrants === 8) return 'Çeyrek final';
-    return `Son ${entrants}`;
+    if (r === 0 && hasByes && entrants > 2) return tx('firstRound', null, lang);
+    if (entrants === 2) return tx('final', null, lang);
+    if (entrants === 4) return tx('semi', null, lang);
+    if (entrants === 8) return tx('quarter', null, lang);
+    return tx('roundOf', { n: entrants }, lang);
   }
 
   /**
@@ -124,10 +177,12 @@
    * Baylı maçlar da numaralanır (ağaç düzeni bozulmasın diye) ama ekranda
    * gösterilen numara (no) yalnızca oynanan maçları sayar.
    */
-  function create(data) {
+  function create(data, opts = {}) {
+    const lang = TEXT[opts.lang] ? opts.lang : LANG;
+    const t = (key, params) => tx(key, params, lang);
     const errors = validate(data);
     if (errors.length) {
-      const e = new Error('Geçersiz turnuva verisi:\n' + errors.join('\n'));
+      const e = new Error(t('invalid') + '\n' + errors.join('\n'));
       e.errors = errors;
       throw e;
     }
@@ -158,7 +213,7 @@
     const skeleton = [null];
     for (let r = 0; r < rounds; r++) {
       const { start: s, count } = roundStart[r];
-      const roundName = (customNames[r] && String(customNames[r])) || defaultRoundName(r, rounds, hasByes);
+      const roundName = (customNames[r] && String(customNames[r])) || defaultRoundName(r, rounds, hasByes, lang);
       for (let i = 0; i < count; i++) {
         const id = s + i;
         const m = {
@@ -193,7 +248,7 @@
 
     function check(id) {
       id = Number(id);
-      if (!Number.isInteger(id) || id < 1 || id > total) throw new RangeError(`Geçersiz maç numarası: ${id}`);
+      if (!Number.isInteger(id) || id < 1 || id > total) throw new RangeError(t('errId', { id }));
       return id;
     }
 
@@ -301,7 +356,7 @@
     /** Ekranda gösterilecek maç adı: "Maç 5". Baylı maç için "Bay". */
     function label(id) {
       const sk = skeleton[check(id)];
-      return sk.bye ? 'Bay' : `Maç ${sk.no}`;
+      return sk.bye ? t('bye') : t('match', { n: sk.no });
     }
 
     /** Henüz belli olmayan taraf için yazı: "Maç 3 kazananı" (kaynak bay ise adayın adı). */
@@ -309,7 +364,7 @@
       if (!m.sources) return '—';
       const src = match(state, m.sources[side === 'a' ? 0 : 1]);
       if (src.bye) return itemName(src.a);
-      return `${label(src.id)} kazananı`;
+      return t('winnerOf', { m: label(src.id) });
     }
 
     function snapshot(state, lbl) {
@@ -366,9 +421,9 @@
       const m = all[id];
       if (side === m.a && side !== m.b) side = 'a';
       else if (side === m.b) side = 'b';
-      if (side !== 'a' && side !== 'b') throw new Error(`Geçersiz taraf: ${side}`);
-      if (m.bye) throw new Error(`${label(id)}: bu adayın rakibi yok, oynanmadan tur atlar.`);
-      if (m.status === 'pending') throw new Error(`${label(id)} henüz hazır değil: rakipler belli olmadı.`);
+      if (side !== 'a' && side !== 'b') throw new Error(t('errSide', { s: side }));
+      if (m.bye) throw new Error(t('errBye', { m: label(id) }));
+      if (m.status === 'pending') throw new Error(t('errPending', { m: label(id) }));
       if (m.winnerSide === side) return { state, changed: false, isChange: false, cleared: [] };
 
       const isChange = !!m.winner;
@@ -378,7 +433,7 @@
       const next = {
         ...state,
         results,
-        history: pushHistory(state, isChange ? `${label(id)} sonucu değişti` : `${label(id)} işaretlendi`),
+        history: pushHistory(state, t(isChange ? 'hChanged' : 'hMarked', { m: label(id) })),
       };
       return { state: next, changed: true, isChange, cleared };
     }
@@ -392,7 +447,7 @@
       const cleared = clearChain(results, all, id);
       delete results[id];
       return {
-        state: { ...state, results, history: pushHistory(state, `${label(id)} sonucu silindi`) },
+        state: { ...state, results, history: pushHistory(state, t('hCleared', { m: label(id) })) },
         changed: true,
         cleared,
       };
@@ -427,7 +482,7 @@
     }
 
     function setView(state, view) {
-      if (!VIEWS.includes(view)) throw new Error(`Geçersiz ekran: ${view}`);
+      if (!VIEWS.includes(view)) throw new Error(t('errView', { v: view }));
       return { ...state, view };
     }
 
@@ -495,7 +550,7 @@
         .filter((m) => !m.bye)
         .map((m) => {
           const v = m.votes;
-          const calc = v ? computeWinner(v) : null;
+          const calc = v ? computeWinner(v, lang) : null;
           return {
             match: m.no,
             round: m.roundName,
@@ -535,14 +590,9 @@
     /** CSV: noktalı virgülle ayrılır (Türkçe Excel'de doğrudan sütunlara ayrılır), UTF-8. */
     function exportCSV(state) {
       const rows = exportRows(state);
-      const cols = [
-        ['match', 'Maç'], ['round', 'Tur'], ['theme', 'Ortak nokta'],
-        ['itemAName', 'Aday A'], ['itemBName', 'Aday B'], ['winnerName', 'Kazanan'],
-        ['audienceA', 'Seyirci A %'], ['audienceB', 'Seyirci B %'],
-        ['juryA', 'Jüri A'], ['juryB', 'Jüri B'],
-        ['scoreA', 'Puan A %'], ['scoreB', 'Puan B %'],
-        ['itemA', 'Aday A id'], ['itemB', 'Aday B id'], ['winner', 'Kazanan id'], ['decidedAt', 'Zaman'],
-      ];
+      const keys = ['match', 'round', 'theme', 'itemAName', 'itemBName', 'winnerName', 'audienceA', 'audienceB', 'juryA', 'juryB', 'scoreA', 'scoreB', 'itemA', 'itemB', 'winner', 'decidedAt'];
+      const heads = t('csv');
+      const cols = keys.map((k, i) => [k, heads[i]]);
       const esc = (val) => {
         if (val === null || val === undefined) return '';
         const s = String(val);
@@ -554,6 +604,7 @@
     }
 
     return {
+      lang,
       total,
       rounds,
       roundStart,
@@ -623,7 +674,8 @@
    *  - Yalnızca biri girilmişse o tek başına belirler.
    * Dönüş: { side, scoreA, scoreB, audPctA, audPctB, juryPctA, juryPctB, tieBreak, warnings } ya da null.
    */
-  function computeWinner(votes) {
+  function computeWinner(votes, lang) {
+    const t = (key, params) => tx(key, params, lang);
     const v = sanitizeVotes(votes || {});
     const warnings = [];
     const hasAud = v.audA !== null && v.audB !== null && v.audA + v.audB > 0;
@@ -633,16 +685,16 @@
     let audPctA = null, audPctB = null, juryPctA = null, juryPctB = null;
     if (hasAud) {
       const sum = v.audA + v.audB;
-      if (Math.abs(sum - 100) > 0.5) warnings.push(`Seyirci yüzdeleri toplamı ${round2(sum)}; oranlandı.`);
+      if (Math.abs(sum - 100) > 0.5) warnings.push(t('wSum', { s: round2(sum) }));
       audPctA = (v.audA / sum) * 100;
       audPctB = 100 - audPctA;
-    } else warnings.push('Seyirci sonucu girilmedi; yalnızca jüri oyu sayıldı.');
+    } else warnings.push(t('wNoAud'));
     if (hasJury) {
       const sum = v.juryA + v.juryB;
-      if (sum % 2 === 0) warnings.push(`Jüri sayısı tek olmalı (şu an ${sum}).`);
+      if (sum % 2 === 0) warnings.push(t('wOdd', { n: sum }));
       juryPctA = (v.juryA / sum) * 100;
       juryPctB = 100 - juryPctA;
-    } else warnings.push('Jüri oyu girilmedi; yalnızca seyirci sonucu sayıldı.');
+    } else warnings.push(t('wNoJury'));
 
     let scoreA, scoreB;
     if (hasAud && hasJury) {
@@ -664,10 +716,10 @@
       side = v.juryA > v.juryB ? 'a' : 'b';
       tieBreak = true;
     } else {
-      warnings.push('Tam beraberlik: kazananı operatör seçmeli.');
+      warnings.push(t('wTie'));
     }
     return { side, scoreA, scoreB, audPctA, audPctB, juryPctA, juryPctB, tieBreak, warnings, votes: v };
   }
 
-  return { create, validate, computeWinner, sanitizeVotes, autoPairs, itemsOf, nextPow2, MAX_ITEMS };
+  return { create, validate, computeWinner, sanitizeVotes, autoPairs, itemsOf, nextPow2, setLang, LANGS: Object.keys(TEXT), MAX_ITEMS };
 });

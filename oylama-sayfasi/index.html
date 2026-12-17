@@ -98,7 +98,7 @@
         box-shadow: 0 0 0 3px rgba(255, 197, 61, 0.25);
       }
       .opt.sel::after {
-        content: '✓ Oyun';
+        content: var(--sel-label, '✓');
         position: absolute;
         top: 10px;
         right: 12px;
@@ -148,7 +148,7 @@
     <main>
       <header>
         <h1 id="brand">Oylama</h1>
-        <span id="jury" class="chip hidden">JÜRİ</span>
+        <span id="jury" class="chip hidden"></span>
       </header>
 
       <section id="waiting" class="wait">
@@ -178,12 +178,38 @@
         var KEY = CFG.supabaseKey || '';
 
         var $ = function (s) { return document.querySelector(s); };
-        if (CFG.title) {
-          $('#brand').textContent = CFG.title + ' · Oylama';
-          document.title = CFG.title + ' · Oylama';
-        }
+
+        // Dil: config.js'teki lang ('tr' / 'en'), yoksa telefonun dili
+        var TEXT = {
+          tr: {
+            voting: 'Oylama', jury: 'JÜRİ', sel: '✓ Oyun', connecting: 'Bağlanıyor…',
+            notSetUp: '<div class="big">Oylama sayfası ayarlanmamış</div>config.js dosyasına Supabase adresini ve publishable anahtarını yazın (README → Online seyirci oylaması).',
+            noPoll: '<div class="big">Şu an açık oylama yok</div>Sahnede yeni maç başlayınca bu sayfa kendiliğinden güncellenir. Sayfayı kapatmayın.',
+            which: 'Hangisi?', tap: 'Favorine dokun. Oylama açıkken fikrini değiştirebilirsin.',
+            got: 'Oyun alındı. Değiştirmek için diğerine dokun.', gotJury: 'Jüri oyun alındı.',
+            retry: 'Bağlantı sorunu, yeniden deneniyor…', closed: 'Bu oylama kapandı.', badJury: 'Jüri kodu geçersiz.',
+            failed: 'Oy kaydedilemedi.', sendFailed: 'Bağlantı sorunu: oy gönderilemedi, tekrar dene.'
+          },
+          en: {
+            voting: 'Vote', jury: 'JURY', sel: '✓ Your vote', connecting: 'Connecting…',
+            notSetUp: '<div class="big">Voting page not set up</div>Put your Supabase URL and publishable key into config.js (README → Online audience voting).',
+            noPoll: '<div class="big">No open vote right now</div>This page updates by itself when the next match starts on stage. Keep it open.',
+            which: 'Which one?', tap: 'Tap your favourite. You can change your mind while the vote is open.',
+            got: 'Vote received. Tap the other one to change it.', gotJury: 'Jury vote received.',
+            retry: 'Connection problem, retrying…', closed: 'This vote has closed.', badJury: 'Invalid jury code.',
+            failed: 'Could not save your vote.', sendFailed: 'Connection problem: your vote was not sent, try again.'
+          }
+        };
+        var LANG = TEXT[CFG.lang] ? CFG.lang : /^tr/i.test(navigator.language || '') ? 'tr' : 'en';
+        var L = TEXT[LANG];
+        document.documentElement.lang = LANG;
+        document.documentElement.style.setProperty('--sel-label', JSON.stringify(L.sel));
+        $('#jury').textContent = L.jury;
+        $('#brand').textContent = CFG.title ? CFG.title + ' · ' + L.voting : L.voting;
+        document.title = $('#brand').textContent;
+        $('#waiting').innerHTML = '<div class="big">' + L.connecting + '</div>';
         if (!URL_ || !KEY || /BURAYA/.test(URL_ + KEY)) {
-          $('#waiting').innerHTML = '<div class="big">Oylama sayfası ayarlanmamış</div>config.js dosyasına Supabase adresini ve publishable anahtarını yazın (README → Online seyirci oylaması).';
+          $('#waiting').innerHTML = L.notSetUp;
           return;
         }
         var opts = Array.prototype.slice.call(document.querySelectorAll('.opt'));
@@ -234,11 +260,10 @@
           $('#poll').classList.toggle('hidden', !has);
           $('#waiting').classList.toggle('hidden', has);
           if (!has) {
-            $('#waiting').innerHTML =
-              '<div class="big">Şu an açık oylama yok</div>Sahnede yeni maç başlayınca bu sayfa kendiliğinden güncellenir. Sayfayı kapatmayın.';
+            $('#waiting').innerHTML = L.noPoll;
             return;
           }
-          $('#title').textContent = current.title || 'Hangisi?';
+          $('#title').textContent = current.title || L.which;
           current.options.forEach(function (o, i) {
             var b = opts[i];
             b.dataset.id = o.id;
@@ -275,18 +300,18 @@
             current = p;
             if (changed) {
               mine = null;
-              setMsg(p ? 'Favorine dokun. Oylama açıkken fikrini değiştirebilirsin.' : '');
+              setMsg(p ? L.tap : '');
               if (p) {
                 return rpc('eleme_my_vote', { p_poll: p.id, p_voter: voter }).then(function (v) {
                   mine = v || null;
-                  if (mine) setMsg('Oyun alındı. Değiştirmek için diğerine dokun.');
+                  if (mine) setMsg(L.got);
                   render();
                 });
               }
             }
             render();
           }).catch(function () {
-            setMsg('Bağlantı sorunu, yeniden deneniyor…', true);
+            setMsg(L.retry, true);
           });
         }
 
@@ -301,18 +326,18 @@
             rpc('eleme_vote', { p_poll: current.id, p_voter: voter, p_option: id, p_jury: jury || null })
               .then(function (r) {
                 if (r && r.ok) {
-                  setMsg(r.jury ? 'Jüri oyun alındı.' : 'Oyun alındı. Değiştirmek için diğerine dokun.');
+                  setMsg(r.jury ? L.gotJury : L.got);
                   if (navigator.vibrate) navigator.vibrate(25);
                 } else {
                   mine = prev;
                   var e = r && r.error;
-                  setMsg(e === 'kapali' ? 'Bu oylama kapandı.' : e === 'juri' ? 'Jüri kodu geçersiz.' : 'Oy kaydedilemedi.', true);
+                  setMsg(e === 'kapali' ? L.closed : e === 'juri' ? L.badJury : L.failed, true);
                   if (e === 'kapali') refresh();
                 }
               })
               .catch(function () {
                 mine = prev;
-                setMsg('Bağlantı sorunu: oy gönderilemedi, tekrar dene.', true);
+                setMsg(L.sendFailed, true);
               })
               .then(function () {
                 sending = false;

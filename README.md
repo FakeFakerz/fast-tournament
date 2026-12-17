@@ -13,10 +13,9 @@ control panel, a phone remote and optional online audience voting.
 - Match screen, winner animation, bracket view, champion screen (with confetti).
 - Operator control panel and phone remote, all synced in real time.
 - Scoring with audience % + jury votes; export results as JSON / CSV.
+- **English and Turkish interface** — switch with the **TR / EN** buttons (or the **L** key); the stage follows the
+  control panel. Adding another language is a matter of translating one file (see [Languages](#languages)).
 - No build step and no dependencies: HTML, CSS, plain JavaScript and Node.js. Works offline.
-
-> **Note:** the user interface is currently in Turkish. See the [glossary](#ui-glossary) below for the
-> labels you will see on screen.
 
 ## Quick start
 
@@ -39,27 +38,28 @@ opens in your browser.
 | Phone remote | address printed by the server, e.g. `http://192.168.1.20:3000/kumanda.html` | Remote control over the same Wi-Fi |
 
 On first launch the bundled **example tournament** ("En iyi meyve" – *best fruit*, 6 entries) is loaded. When you add
-your own entries in the editor and press **Kaydet** (*Save*), your tournament is saved as `data/tournament.json`.
+your own entries in the editor and press **Save**, your tournament is saved as `data/tournament.json`.
 The example file is never modified and your own tournament is never committed to git.
 
 ## Setting up a tournament (editor)
 
-1. Enter the **event name** (*Etkinlik adı*).
-2. Add entries with **+ Aday ekle** (*add entry*), or **drag & drop** images / videos onto the page: every file becomes
+1. Enter the **event name**.
+2. Add entries with **+ Add entry**, or **drag & drop** images / videos onto the page: every file becomes
    a new entry named after the file. An image and a video with the same name (`apple.jpg` + `apple.mp4`) are merged
    into one entry.
 3. On each entry card:
-   - **Görsel** (*image*) — a wide image that fills half of the stage (landscape, at least 1920 px wide, no text works best).
-     For portrait images tick **Görseli kırpmadan göster** (*show without cropping*). **Odak** (*focus*) picks which part of the image is visible.
+   - **Image** — a wide image that fills half of the stage (landscape, at least 1920 px wide, no text works best).
+     For portrait images tick **Show image uncropped**. **Focus** picks which part of the image is visible.
    - **Video** — plays muted and looped on top of the image (mp4/H.264 or webm, 20–40 s recommended).
-   - **Logo** — transparent PNG; shown instead of the name on stage. **Logoya beyaz kontur** adds a white outline for dark logos.
-   - Each slot has **Yükle** (*upload from your computer*), **Kütüphane** (*pick a previously uploaded file*),
-     **Adres** (*type a URL*: `https://...` or `media/...`) and **✕** (*remove*). You can also drop a file directly onto a card.
-4. Reorder cards by **dragging** them or with ↑ ↓. **Karıştır** shuffles them.
-   Pairings follow the order: entry 1 plays entry 2, entry 3 plays entry 4, and so on. The **Eşleşmeler** (*pairings*)
+   - **Logo** — transparent PNG; shown instead of the name on stage. **White logo outline** helps dark logos.
+   - Each slot has **Upload** (from your computer), **Library** (a previously uploaded file),
+     **URL** (`https://...` or `media/...`) and **✕** (remove). You can also drop a file directly onto a card.
+4. Reorder cards by **dragging** them or with ↑ ↓. **Shuffle** randomises the order.
+   Pairings follow the order: entry 1 plays entry 2, entry 3 plays entry 4, and so on. The **Pairings**
    box shows the first round, the byes and the number of matches; you can give each match an optional subtitle.
-5. Under **Sahne görünümü** (*stage appearance*) you can set an event logo, a VS image, the voting QR code and custom round names.
-6. Press **Kaydet** (*Save*). Open stage, panel and remote pages reload automatically.
+5. Under **Stage appearance** you can set an event logo, a VS image, the voting QR code, custom round names and the
+   event language.
+6. Press **Save**. Open stage, panel and remote pages reload automatically.
    If a tournament is in progress and the entries changed, you are asked whether to reset the results.
 
 Uploaded files are stored in the `media/` folder. The server only accepts uploads and saves from the computer it runs on
@@ -84,7 +84,7 @@ that are actually played; N entries always finish in N−1 matches.
 
 1. Connect the computer to the projector and use **extended** display mode.
 2. Start the server with `baslat.bat` (or `node server.js`). Move the stage window to the projector and press **F** for full screen.
-3. Press **C** to open the control panel and keep it on the laptop screen. Its header shows "Sahne bağlı" (*stage connected*),
+3. Press **C** to open the control panel and keep it on the laptop screen. Its header shows "Stage connected",
    the phone address and the PIN.
 4. Open that address on your phone and enter the PIN. A green dot means you are connected.
 5. Export results from the control panel from time to time as a backup.
@@ -111,12 +111,13 @@ and connect the laptop to it.
 | M | Video sound on/off |
 | F | Full screen |
 | C | Open the control panel |
+| L | Switch language (Türkçe / English) |
 | H | Shortcut help |
 
 ### Flow
 
 Match screen → voting → the operator marks the winner → winner moment (the loser fades, the winner fills the screen,
-"Tura çıktı" – *advances*) → **Space** for the next match. When a round ends the bracket opens automatically; when the
+"Advances") → **Space** for the next match. When a round ends the bracket opens automatically; when the
 final is decided the champion screen appears. If you change the result of a match whose winner has already played
 in later rounds, the affected matches are listed and you are asked to confirm (**U** undoes it).
 
@@ -128,14 +129,14 @@ that alone decides. Entering votes is optional: you can simply mark the winner w
 
 ### Image framing
 
-Each entry card in the control panel has **Yatay / Dikey / Yakınlaştır** (*horizontal / vertical / zoom*) sliders; changes
-show on stage instantly. **Görsel ayarlarını kaydet** (*save image settings*) writes them permanently to the tournament
+Each entry card in the control panel has **Horizontal / Vertical / Zoom** sliders; changes
+show on stage instantly. **Save image settings** writes them permanently to the tournament
 file (`focus`, `focusY`, `zoom`).
 
 ## Online audience voting (optional)
 
 Audience members scan the QR code on stage and vote from their phones. When a new match opens on stage its poll opens
-automatically and closes when the winner is marked; **Canlı oyları al** (*fetch live votes*) in the panel or on the phone
+automatically and closes when the winner is marked; **Fetch live votes** in the panel or on the phone
 fills the vote fields with the live result. It uses a free [Supabase](https://supabase.com) project.
 
 1. **Database:** create a Supabase project → SQL Editor → replace `GİZLİ_ANAHTAR` (*secret key*) and `JÜRİ_KODU`
@@ -149,12 +150,12 @@ fills the vote fields with the live result. It uses a free [Supabase](https://su
    (`url`, publishable `key`, `secret`, `juryCode`, page address `page`). This file is secret: it is git-ignored and the
    server never serves it.
 5. **QR code:** generate a QR image for the audience page address (any QR generator) and upload it in the editor under
-   **Sahne görünümü → Oylama QR kodu**. Put the address in the "Seyirci oylama sayfasının adresi" field there as well.
+   **Stage appearance → Voting QR code**. Put the address in the "Audience voting page address" field there as well.
 6. **Jury:** jury members open the page once via `…/?juri=<JURY_CODE>`; that device then votes as jury.
    The server window prints the jury link.
 
 Each device gets one vote per match and can change it while the poll is open. If the internet drops the stage keeps
-working; enter the result by hand. **Turnuvayı sıfırla** (*reset tournament*) also deletes the online votes. Entry images
+working; enter the result by hand. **Reset tournament** also deletes the online votes. Entry images
 appear on the audience page only if they are given as full URLs (`https://…`); local files can't be reached from there.
 
 ## Tournament file
@@ -183,37 +184,41 @@ The editor writes this for you; if you prefer editing by hand, the format is:
 | `items[].logoOutline` | White outline for dark logos |
 | `matches` | Optional manual first round: `[{ "a": "apple", "b": "banana" }, { "a": "cherry", "b": null }]` (count must be a power of two, `b: null` = bye) |
 | `themes` | Subtitle per match number (bracket order, byes included) |
-| `roundNames` | Custom round names from the first round to the final (default names are Turkish) |
+| `roundNames` | Custom round names from the first round to the final |
+| `lang` | Event language (`"tr"` / `"en"`): default for screens where nobody picked a language, and the language of audience poll titles |
 
 If the file changes while a tournament is saved, results that no longer apply are dropped automatically.
 
 ## Without the server
 
 The site also works on any static host (`npx serve`, VS Code Live Server, GitHub Pages…). Stage and control panel then
-stay in sync on the same computer, but the phone remote, uploads and direct saving are unavailable. Use **JSON indir**
-(*download JSON*) in the editor and save the file as `data/tournament.json`.
+stay in sync on the same computer, but the phone remote, uploads and direct saving are unavailable. Use **Download JSON**
+in the editor and save the file as `data/tournament.json`.
 
-## UI glossary
+## Languages
 
-| On screen | Meaning |
+Every page has **TR / EN** buttons (on the stage press **L**). The choice is stored in the browser, so the stage and
+control panel on the same computer switch together; the phone remote and the audience page have their own setting
+(the audience page follows the phone's language, or `lang` in `oylama-sayfasi/config.js`). Without a choice, pages
+use the tournament's **Event language**, then the browser language.
+
+To add a language, add a block to `DICT` in [`js/i18n.js`](js/i18n.js) and to `TEXT` in [`js/bracket.js`](js/bracket.js)
+(round names, warnings, CSV headers), plus `TEXT` in `oylama-sayfasi/index.html`. Missing keys fall back to Turkish.
+
+### Turkish file names
+
+Some file and folder names are Turkish:
+
+| Name | Meaning |
 | --- | --- |
-| Aday | Entry / contestant |
-| Maç | Match |
-| Tur, İlk tur, Son 16, Çeyrek final, Yarı final, Final | Round, first round, round of 16, quarter-final, semi-final, final |
-| Bay | Bye (no opponent, advances automatically) |
-| Tura çıktı | Advances |
-| Şampiyon | Champion |
-| Eleme ağacı | Bracket |
-| Seyirci % / Jüri oyu | Audience % / jury votes |
-| Kazananı onayla | Confirm winner |
-| Oyları kaydet | Save votes |
-| Geri al | Undo |
-| Önceki / Sonraki | Previous / next |
-| Sahne, Kontrol paneli, Kumanda, Düzenle | Stage, control panel, remote, edit |
-| Kaydet, Yükle, Kütüphane, Adres, Karıştır | Save, upload, library, URL, shuffle |
-| Sonuçları dışa aktar | Export results |
-| Turnuvayı sıfırla | Reset tournament |
-| Ortak nokta | Match subtitle (what the two entries have in common) |
+| `duzenle.html` | editor ("edit") |
+| `kumanda.html` | phone remote |
+| `control.html` / `index.html` | control panel / stage |
+| `baslat.bat`, `baslat.sh` | start scripts |
+| `oylama-sayfasi/` | audience voting page |
+| `data/ornek-turnuva.json`, `media/ornek/` | example tournament and images |
+| `data/.oylama.json` | online voting secrets |
+| `data/.canli-durum.json` | live tournament state |
 
 ## Project layout
 
@@ -229,6 +234,7 @@ js/stage.js            stage screen and keyboard
 js/control.js          control panel
 js/remote.js           phone remote
 js/editor.js           editor page
+js/i18n.js             interface language (Turkish / English dictionary)
 data/ornek-turnuva.json example tournament (your own: data/tournament.json)
 media/                 uploaded files (git-ignored except media/ornek/)
 oylama-sayfasi/        audience voting page (static, GitHub Pages)
@@ -245,8 +251,8 @@ npm test
 The tests cover the tournament logic: every entry count from 2 to 130 finishing in N−1 matches, byes, navigation,
 undo, changing results, scoring and export.
 
-Contributions are welcome: feel free to open issues and pull requests. Translating the UI into other languages would be
-a great first contribution.
+Contributions are welcome: feel free to open issues and pull requests. Translating the UI into another language is a
+great first contribution (see [Languages](#languages)).
 
 ## License
 

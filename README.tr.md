@@ -11,6 +11,7 @@ online seyirci oylaması.
 - Maç ekranı, kazanan animasyonu, eleme ağacı, şampiyon ekranı (konfeti).
 - Kontrol paneli ve telefon kumandası; hepsi anında senkron.
 - Seyirci % + jüri oyu ile puanlama, sonuçları JSON/CSV dışa aktarma.
+- **Türkçe ve İngilizce arayüz:** **TR / EN** düğmeleriyle (ya da **L** tuşuyla) değişir; sahne kontrol panelini izler.
 - Derleme ve ek paket gerektirmez: HTML, CSS, sade JavaScript ve Node.js. İnternetsiz çalışır.
 
 ## Hızlı başlangıç
@@ -52,7 +53,7 @@ dokunulmaz ve kendi turnuvanız git'e girmez.
 4. Kartları **sürükleyerek** ya da ↑ ↓ ile sıralayın. **Karıştır** rastgele sıra verir.
    Eşleşmeler sıraya göre kurulur: 1. ile 2., 3. ile 4. aday karşılaşır. Sağdaki **Eşleşmeler** kutusu ilk turu,
    bayları ve maç sayısını gösterir; her maça isteğe bağlı bir "ortak nokta" yazısı ekleyebilirsiniz.
-5. **Sahne görünümü** bölümünde etkinlik logosu, VS görseli, oylama QR kodu ve özel tur adları ayarlanır.
+5. **Sahne görünümü** bölümünde etkinlik logosu, VS görseli, oylama QR kodu, özel tur adları ve etkinlik dili ayarlanır.
 6. **Kaydet.** Açık olan sahne, panel ve kumanda sayfaları kendiliğinden yenilenir.
    Devam eden bir turnuvada adaylar değiştiyse sonuçların sıfırlanıp sıfırlanmayacağı sorulur.
 
@@ -102,6 +103,7 @@ ona bağlayın.
 | M | Video sesi |
 | F | Tam ekran |
 | C | Kontrol panelini aç |
+| L | Dili değiştir (Türkçe / English) |
 | H | Kısayol yardımı |
 
 ### Akış
@@ -175,6 +177,7 @@ Düzenleme sayfası her şeyi sizin yerinize yazar; elle düzenlemek isterseniz 
 | `items[].logoOutline` | Koyu logolara beyaz kontur |
 | `matches` | İsteğe bağlı elle ilk tur: `[{ "a": "elma", "b": "muz" }, { "a": "kiraz", "b": null }]` (sayısı 2'nin kuvveti, `b: null` = bay) |
 | `themes` | Maç numarasına göre (ağaçtaki sıra, baylar dahil) "ortak nokta" yazısı |
+| `lang` | Etkinlik dili (`"tr"` / `"en"`): dil seçilmemiş ekranların varsayılanı ve seyirci oylama başlıklarının dili |
 
 Kayıtlı bir turnuva varken dosya değişirse artık tutmayan sonuçlar kendiliğinden düşer.
 
@@ -198,6 +201,7 @@ js/stage.js            sahne ekranı ve klavye
 js/control.js          kontrol paneli
 js/remote.js           telefon kumandası
 js/editor.js           düzenleme sayfası
+js/i18n.js             arayüz dili (Türkçe / English sözlüğü)
 data/ornek-turnuva.json örnek turnuva (kendi turnuvanız: data/tournament.json)
 media/                 yüklenen dosyalar (media/ornek/ hariç git'e girmez)
 oylama-sayfasi/        seyirci oylama sayfası (statik, GitHub Pages)
@@ -213,6 +217,17 @@ npm test
 
 Testler turnuva mantığını doğrular: 2–130 arası her aday sayısında turnuvanın N−1 maçla bitmesi, baylar, gezinme,
 geri alma, sonuç değiştirme, puanlama ve dışa aktarma.
+
+## Diller
+
+Her sayfada **TR / EN** düğmeleri vardır (sahnede **L** tuşu). Seçim tarayıcıda saklanır; aynı bilgisayardaki sahne ve
+kontrol paneli birlikte değişir. Telefon kumandası ve seyirci sayfasının kendi ayarı vardır (seyirci sayfası telefonun
+dilini ya da `oylama-sayfasi/config.js` içindeki `lang` değerini kullanır). Seçim yapılmamışsa turnuvanın **etkinlik dili**,
+o da yoksa tarayıcı dili kullanılır.
+
+Yeni bir dil eklemek için [`js/i18n.js`](js/i18n.js) içindeki `DICT`'e ve [`js/bracket.js`](js/bracket.js) içindeki
+`TEXT`'e (tur adları, uyarılar, CSV başlıkları), ayrıca `oylama-sayfasi/index.html` içindeki `TEXT`'e bir blok ekleyin.
+Eksik anahtarlar Türkçeye düşer.
 
 Katkılar memnuniyetle karşılanır: hata bildirimi ve pull request açabilirsiniz.
 

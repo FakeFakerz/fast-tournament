@@ -10,16 +10,17 @@
   </head>
   <body>
     <header class="bar">
-      <span id="conn" class="dot" title="Bağlantı"></span>
+      <span id="conn" class="dot" title="Bağlantı" data-i18n-title="rem.connection"></span>
       <div class="bar-text">
-        <div id="title" class="title">Bağlanıyor…</div>
+        <div id="title" class="title" data-i18n="rem.connecting">Bağlanıyor…</div>
         <div id="sub" class="sub"></div>
       </div>
       <span id="view" class="chip"></span>
+      <span class="lang-switch" data-lang-switch></span>
     </header>
 
     <main>
-      <section class="pair" aria-label="Maç">
+      <section class="pair" aria-label="Maç" data-i18n-aria="ctl.vMatch">
         <button class="game" data-side="a" type="button">
           <span class="bg"></span>
           <img class="logo" alt="" />
@@ -38,51 +39,51 @@
       <p id="result" class="result"></p>
 
       <section class="row two">
-        <button id="prev" type="button">◀ Önceki</button>
-        <button id="next" type="button" class="strong">Sonraki ▶</button>
+        <button id="prev" type="button" data-i18n="ctl.prev">◀ Önceki</button>
+        <button id="next" type="button" class="strong" data-i18n="ctl.next">Sonraki ▶</button>
       </section>
       <section class="row four">
-        <button id="undo" type="button">↶ Geri al</button>
-        <button id="bracket" type="button">Ağaç</button>
+        <button id="undo" type="button" data-i18n="ctl.undo">↶ Geri al</button>
+        <button id="bracket" type="button" data-i18n="ctl.vBracket">Ağaç</button>
         <button id="qr" type="button">QR</button>
-        <button id="mute" type="button">Ses</button>
+        <button id="mute" type="button" data-i18n="ctl.sound">Ses</button>
       </section>
 
       <details id="votes" class="votes">
-        <summary>Oy sonucu gir</summary>
+        <summary data-i18n="rem.enterVotes">Oy sonucu gir</summary>
         <div class="vgrid">
           <div class="vhead" id="vA">A</div>
           <div class="vhead" id="vB">B</div>
-          <label>Seyirci % <input data-field="audA" inputmode="decimal" autocomplete="off" /></label>
-          <label>Seyirci % <input data-field="audB" inputmode="decimal" autocomplete="off" /></label>
-          <label>Jüri oyu <input data-field="juryA" inputmode="numeric" autocomplete="off" /></label>
-          <label>Jüri oyu <input data-field="juryB" inputmode="numeric" autocomplete="off" /></label>
+          <label><span data-i18n="common.audPct">Seyirci %</span> <input data-field="audA" inputmode="decimal" autocomplete="off" /></label>
+          <label><span data-i18n="common.audPct">Seyirci %</span> <input data-field="audB" inputmode="decimal" autocomplete="off" /></label>
+          <label><span data-i18n="common.juryVotes">Jüri oyu</span> <input data-field="juryA" inputmode="numeric" autocomplete="off" /></label>
+          <label><span data-i18n="common.juryVotes">Jüri oyu</span> <input data-field="juryB" inputmode="numeric" autocomplete="off" /></label>
         </div>
         <p id="live" class="calc"></p>
-        <button id="liveVotes" type="button">Canlı oyları al</button>
+        <button id="liveVotes" type="button" data-i18n="common.fetchLive">Canlı oyları al</button>
         <p id="calc" class="calc"></p>
         <div class="row two">
-          <button id="saveVotes" type="button">Kaydet · sahnede göster</button>
-          <button id="confirmVotes" type="button" class="accent">Kazananı onayla</button>
+          <button id="saveVotes" type="button" data-i18n="rem.saveVotes">Kaydet · sahnede göster</button>
+          <button id="confirmVotes" type="button" class="accent" data-i18n="common.confirmWinner">Kazananı onayla</button>
         </div>
       </details>
     </main>
 
     <div id="pin" class="overlay hidden" role="dialog" aria-label="PIN">
       <div class="box">
-        <h2>Kumanda PIN'i</h2>
-        <p>Laptoptaki sunucu penceresinde ve kontrol panelinin üstünde yazan 4 haneli sayı.</p>
+        <h2 data-i18n="rem.pinTitle">Kumanda PIN'i</h2>
+        <p data-i18n="rem.pinHelp">Laptoptaki sunucu penceresinde ve kontrol panelinin üstünde yazan 4 haneli sayı.</p>
         <input id="pinInput" inputmode="numeric" maxlength="8" autocomplete="off" />
-        <button id="pinOk" type="button" class="accent">Bağlan</button>
+        <button id="pinOk" type="button" class="accent" data-i18n="rem.connect">Bağlan</button>
         <p id="pinErr" class="err"></p>
       </div>
     </div>
 
     <div id="noServer" class="overlay hidden">
       <div class="box">
-        <h2>Sunucu bulunamadı</h2>
-        <p>
-          Telefondan kumanda için laptopta <b>sahneyi-baslat.bat</b> ile sunucuyu başlatın ve bu sayfayı
+        <h2 data-i18n="rem.noServer">Sunucu bulunamadı</h2>
+        <p data-i18n-html="rem.noServerHelp">
+          Telefondan kumanda için bilgisayarda <b>baslat.bat</b> (ya da node server.js) ile sunucuyu başlatın ve bu sayfayı
           sunucu penceresinde yazan adresten açın (ör. http://192.168.1.20:3000/kumanda.html).
         </p>
       </div>
@@ -91,6 +92,7 @@
     <div id="toast" class="toast"></div>
 
     <script src="js/bracket.js"></script>
+    <script src="js/i18n.js"></script>
     <script src="js/store.js"></script>
     <script src="js/actions.js"></script>
     <script src="js/media.js"></script>

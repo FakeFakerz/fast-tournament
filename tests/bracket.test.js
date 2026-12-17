@@ -335,3 +335,20 @@ test('QR ekranı geçerli bir sahne ekranıdır ve kayıttan geri gelir', () => 
   assert.equal(T.normalize(JSON.parse(JSON.stringify(s))).view, 'qr');
   assert.throws(() => T.setView(s, 'yok'));
 });
+
+test('İngilizce: tur adları, maç adları, uyarılar ve CSV başlıkları', () => {
+  const t = Bracket.create(makeData(6), { lang: 'en' });
+  const s0 = t.initialState();
+  assert.equal(t.lang, 'en');
+  assert.deepEqual([...new Set(t.matches(s0).map((m) => m.roundName))], ['First round', 'Semi-final', 'Final']);
+  assert.equal(t.label(1), 'Match 1');
+  assert.equal(t.label(t.matches(s0).find((m) => m.bye).id), 'Bye');
+  assert.match(t.sourceLabel(s0, t.match(s0, t.total), 'a'), /^Winner of Match \d+$/);
+  assert.match(t.exportCSV(s0).split('\r\n')[0], /^Match;Round;Subtitle;Entry A;Entry B;Winner/);
+  assert.throws(() => t.markWinner(s0, t.total, 'a'), /not ready/);
+  assert.equal(Bracket.create(makeData(64), { lang: 'en' }).match(T.initialState(), 1).roundName, 'Round of 64');
+  const c = Bracket.computeWinner({ audA: 50, audB: 50, juryA: 1, juryB: 1 }, 'en');
+  assert.ok(c.warnings.some((w) => /odd number/.test(w)));
+  // Varsayılan dil değişmedi
+  assert.equal(T.label(1), 'Maç 1');
+});

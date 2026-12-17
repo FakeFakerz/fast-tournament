@@ -54,3 +54,32 @@ body {
   padding: 2px 8px;
   border-radius: 6px;
 }
+
+/* Dil seçici (TR / EN) */
+.lang-switch {
+  display: inline-flex;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  overflow: hidden;
+  flex: none;
+}
+.lang-switch button {
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 5px 9px;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text-3);
+  cursor: pointer;
+}
+.lang-switch button + button {
+  border-left: 1px solid var(--line);
+}
+.lang-switch button.on {
+  background: var(--bg-3);
+  color: var(--text);
+}

@@ -590,3 +590,11 @@ details.box:not([open]) > summary h2::after {
   background: #2a1214;
   color: #ffc1c1;
 }
+select {
+  font: inherit;
+  color: var(--text);
+  background: var(--bg-2);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+}

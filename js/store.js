@@ -56,10 +56,12 @@
       const data = await loadData();
       this.data = data.json;
       this.dataFile = data.file;
+      // Dil: kullanıcının seçimi > turnuva dosyasındaki "lang" > tarayıcı dili
+      if (window.I18n) I18n.init(data.json && data.json.lang);
       try {
         this.T = Bracket.create(data.json);
       } catch (err) {
-        throw new Error(`${data.file} hatalı:\n${err.message}\n\nDüzeltmek için düzenleme sayfasını açın: duzenle.html`);
+        throw new Error(I18n.t('store.badFile', { file: data.file, err: err.message }));
       }
       if (window.Media) Media.setLookup((id) => this.T.item(id));
       this.state = this.T.normalize(readStorage());
@@ -357,22 +359,21 @@
         res = await fetch(file, { cache: 'no-store' });
       } catch (err) {
         throw new Error(
-          `${file} okunamadı. Site dosyadan (file://) açılmış olabilir; ` +
-            'klasördeki baslat.bat dosyasını çalıştırıp (ya da node server.js) http://localhost:3000 adresini açın.'
+          I18n.t('store.fileProtocol', { file })
         );
       }
       if (res.status === 404) {
-        lastErr = `${file} bulunamadı.`;
+        lastErr = I18n.t('store.notFound', { file });
         continue;
       }
-      if (!res.ok) throw new Error(`${file} okunamadı (HTTP ${res.status}).`);
+      if (!res.ok) throw new Error(I18n.t('store.httpError', { file, status: res.status }));
       try {
         return { file, json: await res.json() };
       } catch (err) {
-        throw new Error(`${file} geçerli bir JSON değil: ${err.message}`);
+        throw new Error(I18n.t('store.badJson', { file, err: err.message }));
       }
     }
-    throw new Error(lastErr || 'Turnuva dosyası bulunamadı.');
+    throw new Error(lastErr || I18n.t('store.noData'));
   }
 
   function emitArt(id) {

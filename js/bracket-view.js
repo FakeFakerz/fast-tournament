@@ -65,17 +65,18 @@
 
     // Başlık
     const head = el('div', 'bk-head');
-    head.appendChild(el('div', 'bk-title', 'Eleme ağacı'));
+    const t = I18n.t;
+    head.appendChild(el('div', 'bk-title', t('bk.title')));
     const champ = T.champion(state);
     const nextM = highlightId ? byId(highlightId) : null;
     let sub = '';
-    if (champ) sub = `Şampiyon: ${T.itemName(champ)}`;
+    if (champ) sub = t('ctl.championIs', { name: T.itemName(champ) });
     else if (nextM) {
       const ids = T.roundPlayableIds(nextM.round);
       const played = ids.filter((id) => byId(id).winner).length;
-      sub = `Sıradaki: ${T.label(nextM.id)} · ${nextM.roundName} (${played}/${ids.length} oynandı)`;
+      sub = t('bk.next', { m: T.label(nextM.id), round: nextM.roundName, done: played, total: ids.length });
     }
-    if (startRound > 0) sub += `${sub ? ' · ' : ''}Ağaç ${byId(T.roundStart[startRound].start).roundName} turundan gösteriliyor`;
+    if (startRound > 0) sub += (sub ? ' · ' : '') + t('bk.partial', { round: byId(T.roundStart[startRound].start).roundName });
     head.appendChild(el('div', 'bk-sub' + (champ ? ' is-champ' : ''), sub));
     frag.appendChild(head);
 
@@ -102,7 +103,7 @@
         const row = el('div', 'bk-row');
         if (m.bye && slot === 'b') {
           row.classList.add('is-tbd');
-          row.textContent = 'bay';
+          row.textContent = T.label(m.id).toLocaleLowerCase(I18n.locale);
         } else if (!gid) {
           row.classList.add('is-tbd');
           row.textContent = T.sourceLabel(state, m, slot);
@@ -151,7 +152,7 @@
     place(finalM, fx, fw, TOP + availH / 2, 'final', availH, sideRounds);
     if (champ) {
       const c = el('div', 'bk-champion');
-      c.appendChild(el('div', 'bk-champion-label', 'Şampiyon'));
+      c.appendChild(el('div', 'bk-champion-label', t('common.champion')));
       c.appendChild(el('div', 'bk-champion-name', T.itemName(champ)));
       c.style.left = fx - 40 + 'px';
       c.style.width = fw + 80 + 'px';

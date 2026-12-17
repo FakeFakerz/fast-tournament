@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Düzenle · Kapışma</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/editor.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1>Turnuvayı düzenle</h1>
+        <span id="fileInfo" class="pill"></span>
+      </div>
+      <div class="actions">
+        <a class="btn" href="index.html" target="kapisma-sahne">Sahne</a>
+        <a class="btn" href="control.html" target="kapisma-kontrol">Kontrol paneli</a>
+        <span class="sep"></span>
+        <button id="btnImport" type="button" title="Bir tournament.json dosyasını aç">JSON aç</button>
+        <button id="btnExport" type="button" title="Düzenlemeyi tournament.json olarak indir">JSON indir</button>
+        <span class="sep"></span>
+        <label class="check" title="Kaydederken bütün sonuçları ve oyları siler">
+          <input id="chkReset" type="checkbox" /> Sonuçları sıfırla
+        </label>
+        <button id="btnSave" type="button" class="primary">Kaydet</button>
+      </div>
+      <input id="importFile" type="file" accept=".json,application/json" hidden />
+    </header>
+
+    <div id="banner" class="banner hidden"></div>
+
+    <main class="layout">
+      <section class="panel">
+        <div class="field-row">
+          <label class="grow">
+            Etkinlik adı
+            <input id="title" type="text" placeholder="ör. Yılın en iyi filmi" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="items-head">
+          <h2>Adaylar <span id="count" class="muted"></span></h2>
+          <div class="tools">
+            <button id="btnAdd" type="button" class="primary-outline">+ Aday ekle</button>
+            <button id="btnBulk" type="button" title="Birden çok görsel ya da video seçin: her dosya bir aday olur">Dosyalardan toplu ekle</button>
+            <button id="btnShuffle" type="button" title="Sırayı rastgele karıştır (eşleşmeler sıraya göre kurulur)">Karıştır</button>
+            <button id="btnSort" type="button" title="Ada göre sırala">A→Z</button>
+          </div>
+          <input id="bulkFiles" type="file" accept="image/*,video/*" multiple hidden />
+        </div>
+        <p class="hint">
+          Eşleşmeler bu sıraya göre kurulur: 1. ile 2., 3. ile 4. aday karşılaşır. Kartları sürükleyerek sıralayabilirsiniz.
+          Dosyaları sayfanın üstüne sürükleyip bırakırsanız her dosya yeni bir aday olur.
+        </p>
+
+        <div id="items" class="items"></div>
+        <div id="empty" class="empty hidden">
+          Henüz aday yok. <b>+ Aday ekle</b> ile başlayın ya da görselleri bu sayfaya sürükleyip bırakın.
+        </div>
+      </section>
+
+      <aside class="side">
+        <section class="box">
+          <h2>Eşleşmeler</h2>
+          <div id="summary" class="summary"></div>
+          <ol id="pairs" class="pairs"></ol>
+        </section>
+
+        <details class="box" id="uiBox">
+          <summary><h2>Sahne görünümü</h2></summary>
+          <div class="ui-slots" id="uiSlots"></div>
+          <label>
+            Seyirci oylama sayfasının adresi
+            <input id="votingUrl" type="url" placeholder="https://kullanici.github.io/kapisma/oylama-sayfasi/" autocomplete="off" />
+          </label>
+          <label>
+            Tur adları <span class="muted">(isteğe bağlı, ilk turdan finale, virgülle)</span>
+            <input id="roundNames" type="text" placeholder="ör. Grup, Çeyrek final, Yarı final, Final" autocomplete="off" />
+          </label>
+        </details>
+      </aside>
+    </main>
+
+    <div id="dropZone" class="drop hidden"><div>Dosyaları bırakın: her dosya yeni bir aday olur</div></div>
+
+    <!-- Medya kütüphanesi -->
+    <div id="library" class="modal-back hidden" role="dialog" aria-label="Medya kütüphanesi">
+      <div class="modal">
+        <div class="modal-head">
+          <h2>Medya kütüphanesi <span class="muted">(media/ klasörü)</span></h2>
+          <button type="button" id="libClose">Kapat</button>
+        </div>
+        <div id="libList" class="lib"></div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <template id="itemTpl">
+      <article class="item" draggable="true">
+        <div class="pos" title="Sürükleyerek taşıyın"><span class="n"></span><span class="grip">⋮⋮</span></div>
+        <div class="preview">
+          <img class="pv-img" alt="" />
+          <video class="pv-video" muted loop playsinline preload="metadata"></video>
+          <img class="pv-logo" alt="" />
+          <span class="pv-empty">Görsel yok</span>
+        </div>
+        <div class="body">
+          <div class="name-row">
+            <input class="name" type="text" placeholder="Aday adı" autocomplete="off" />
+            <button class="up icon" type="button" title="Yukarı taşı">↑</button>
+            <button class="down icon" type="button" title="Aşağı taşı">↓</button>
+            <button class="del icon danger-outline" type="button" title="Adayı sil">✕</button>
+          </div>
+          <div class="id-row muted">id: <code class="id"></code></div>
+          <div class="slots"></div>
+          <div class="opts">
+            <label class="check"><input class="fit" type="checkbox" /> Görseli kırpmadan göster</label>
+            <label class="check" title="Koyu renkli logolar koyu arka planda kaybolmasın"><input class="outline" type="checkbox" /> Logoya beyaz kontur</label>
+            <label class="focus-l">Odak <input class="focus" type="range" min="0" max="100" step="1" /></label>
+          </div>
+        </div>
+      </article>
+    </template>
+
+    <script src="js/bracket.js"></script>
+    <script src="js/editor.js"></script>
+  </body>
+</html>

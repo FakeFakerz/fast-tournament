@@ -1,0 +1,39 @@
+{
+  "title": "En iyi meyve",
+  "items": [
+    {
+      "id": "elma",
+      "name": "Elma",
+      "image": "media/ornek/elma.svg"
+    },
+    {
+      "id": "muz",
+      "name": "Muz",
+      "image": "media/ornek/muz.svg"
+    },
+    {
+      "id": "karpuz",
+      "name": "Karpuz",
+      "image": "media/ornek/karpuz.svg"
+    },
+    {
+      "id": "portakal",
+      "name": "Portakal",
+      "image": "media/ornek/portakal.svg"
+    },
+    {
+      "id": "uzum",
+      "name": "Üzüm",
+      "image": "media/ornek/uzum.svg"
+    },
+    {
+      "id": "kiraz",
+      "name": "Kiraz",
+      "image": "media/ornek/kiraz.svg"
+    }
+  ],
+  "themes": {
+    "1": "Meyve tabağının klasikleri",
+    "3": "Renkli ve sulu"
+  }
+}

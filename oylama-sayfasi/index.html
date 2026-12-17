@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#07090d" />
+    <title>Oylama · Kapışma</title>
+    <style>
+      :root {
+        --bg: #07090d;
+        --bg2: #121722;
+        --line: #2a3140;
+        --text: #f4f5f7;
+        --text2: #aab2bf;
+        --accent: #ffc53d;
+        --ink: #1a1200;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: 'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif;
+        -webkit-tap-highlight-color: transparent;
+      }
+      main {
+        max-width: 520px;
+        margin: 0 auto;
+        padding: calc(16px + env(safe-area-inset-top)) 14px calc(28px + env(safe-area-inset-bottom));
+        display: grid;
+        gap: 14px;
+      }
+      header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--text2);
+      }
+      .chip {
+        font-size: 12px;
+        font-weight: 800;
+        padding: 3px 10px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ink);
+      }
+      .title {
+        font-size: 24px;
+        font-weight: 900;
+        text-align: center;
+        line-height: 1.15;
+      }
+      .opt {
+        position: relative;
+        width: 100%;
+        min-height: 160px;
+        padding: 18px 14px 14px;
+        border-radius: 20px;
+        border: 3px solid var(--line);
+        background: var(--bg2);
+        color: var(--text);
+        font: inherit;
+        display: grid;
+        place-items: center;
+        gap: 10px;
+        touch-action: manipulation;
+        user-select: none;
+      }
+      .opt:active {
+        transform: scale(0.985);
+      }
+      .opt img {
+        max-width: 82%;
+        max-height: 92px;
+        object-fit: contain;
+        filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.8));
+      }
+      /* Koyu renkli logolar koyu kartta kaybolmasın: beyaz kontur */
+      .opt .nm {
+        font-size: 20px;
+        font-weight: 800;
+        line-height: 1.15;
+      }
+      .opt.sel {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(255, 197, 61, 0.25);
+      }
+      .opt.sel::after {
+        content: '✓ Oyun';
+        position: absolute;
+        top: 10px;
+        right: 12px;
+        font-size: 13px;
+        font-weight: 800;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--ink);
+      }
+      .vs {
+        text-align: center;
+        font-weight: 900;
+        color: var(--text2);
+        margin: -4px 0;
+      }
+      .msg {
+        text-align: center;
+        color: var(--text2);
+        line-height: 1.45;
+        min-height: 1.4em;
+      }
+      .msg b {
+        color: var(--accent);
+      }
+      .wait {
+        padding: 40px 10px;
+        text-align: center;
+        color: var(--text2);
+        line-height: 1.5;
+      }
+      .wait .big {
+        font-size: 22px;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 8px;
+      }
+      .err {
+        color: #ff8f8f;
+      }
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1 id="brand">Oylama</h1>
+        <span id="jury" class="chip hidden">JÜRİ</span>
+      </header>
+
+      <section id="waiting" class="wait">
+        <div class="big">Bağlanıyor…</div>
+      </section>
+
+      <section id="poll" class="hidden">
+        <div id="title" class="title"></div>
+        <div style="height: 12px"></div>
+        <button class="opt" data-i="0" type="button"><img alt="" /><span class="nm"></span></button>
+        <div class="vs">VS</div>
+        <button class="opt" data-i="1" type="button"><img alt="" /><span class="nm"></span></button>
+      </section>
+
+      <p id="msg" class="msg"></p>
+    </main>
+
+    <script src="config.js"></script>
+    <script>
+      (function () {
+        'use strict';
+        // Ayarlar config.js dosyasında (config.example.js'i kopyalayın).
+        // Supabase "publishable" anahtarı tarayıcıda kullanılmak üzere herkese açık anahtardır.
+        // Oylama açma/kapatma ve sonuçlar ayrı bir gizli anahtar ister (yalnızca sahnedeki bilgisayarda).
+        var CFG = window.KAPISMA_OYLAMA || {};
+        var URL_ = String(CFG.supabaseUrl || '').replace(/\/$/, '');
+        var KEY = CFG.supabaseKey || '';
+
+        var $ = function (s) { return document.querySelector(s); };
+        if (CFG.title) {
+          $('#brand').textContent = CFG.title + ' · Oylama';
+          document.title = CFG.title + ' · Oylama';
+        }
+        if (!URL_ || !KEY || /BURAYA/.test(URL_ + KEY)) {
+          $('#waiting').innerHTML = '<div class="big">Oylama sayfası ayarlanmamış</div>config.js dosyasına Supabase adresini ve publishable anahtarını yazın (README → Online seyirci oylaması).';
+          return;
+        }
+        var opts = Array.prototype.slice.call(document.querySelectorAll('.opt'));
+
+        // Cihaz kimliği (her cihaz her oylamada bir oy; oy değiştirilebilir)
+        function rid() {
+          var a = new Uint8Array(12);
+          (window.crypto || window.msCrypto).getRandomValues(a);
+          return Array.prototype.map.call(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+        }
+        var store = {};
+        try { store = window.localStorage; } catch (e) {}
+        function get(k) { try { return store.getItem(k); } catch (e) { return null; } }
+        function set(k, v) { try { store.setItem(k, v); } catch (e) {} }
+
+        // Jüri: ?juri=KOD ile açılan bağlantı bu cihazı jüri yapar
+        var q = new URLSearchParams(location.search);
+        if (q.get('juri')) {
+          set('kapisma-jury', q.get('juri'));
+          history.replaceState(null, '', location.pathname);
+        }
+        var jury = get('kapisma-jury') || '';
+        var voterKey = jury ? 'kapisma-voter-jury' : 'kapisma-voter';
+        var voter = get(voterKey);
+        if (!voter) { voter = (jury ? 'j' : 'a') + rid(); set(voterKey, voter); }
+        $('#jury').classList.toggle('hidden', !jury);
+
+        var current = null; // açık oylama
+        var mine = null; // bu cihazın seçimi
+        var sending = false;
+
+        function rpc(fn, body) {
+          return fetch(URL_ + '/rest/v1/rpc/' + fn, {
+            method: 'POST',
+            headers: { apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json' },
+            body: JSON.stringify(body || {}),
+            cache: 'no-store'
+          }).then(function (r) {
+            return r.text().then(function (t) {
+              if (!r.ok) throw new Error('HTTP ' + r.status);
+              return t ? JSON.parse(t) : null;
+            });
+          });
+        }
+
+        function render() {
+          var has = !!(current && current.options && current.options.length === 2);
+          $('#poll').classList.toggle('hidden', !has);
+          $('#waiting').classList.toggle('hidden', has);
+          if (!has) {
+            $('#waiting').innerHTML =
+              '<div class="big">Şu an açık oylama yok</div>Sahnede yeni maç başlayınca bu sayfa kendiliğinden güncellenir. Sayfayı kapatmayın.';
+            return;
+          }
+          $('#title').textContent = current.title || 'Hangisi?';
+          current.options.forEach(function (o, i) {
+            var b = opts[i];
+            b.dataset.id = o.id;
+            b.classList.toggle('sel', mine === o.id);
+            var img = b.querySelector('img');
+            var nm = b.querySelector('.nm');
+            nm.textContent = o.name;
+            if (img.dataset.id !== o.id) {
+              img.dataset.id = o.id;
+              img.onerror = function () { img.classList.add('hidden'); };
+              // Görsel yalnızca adayın tam adresli (https://) görseli/logosu varsa gelir
+              if (o.image) {
+                img.classList.remove('hidden');
+                img.src = o.image;
+              } else {
+                img.classList.add('hidden');
+                img.removeAttribute('src');
+              }
+              img.alt = o.name;
+            }
+          });
+        }
+
+        function setMsg(html, isErr) {
+          var m = $('#msg');
+          m.innerHTML = html || '';
+          m.classList.toggle('err', !!isErr);
+        }
+
+        function refresh() {
+          return rpc('eleme_current').then(function (p) {
+            var changed = (p && p.id) !== (current && current.id) ||
+              JSON.stringify(p && p.options) !== JSON.stringify(current && current.options);
+            current = p;
+            if (changed) {
+              mine = null;
+              setMsg(p ? 'Favorine dokun. Oylama açıkken fikrini değiştirebilirsin.' : '');
+              if (p) {
+                return rpc('eleme_my_vote', { p_poll: p.id, p_voter: voter }).then(function (v) {
+                  mine = v || null;
+                  if (mine) setMsg('Oyun alındı. Değiştirmek için diğerine dokun.');
+                  render();
+                });
+              }
+            }
+            render();
+          }).catch(function () {
+            setMsg('Bağlantı sorunu, yeniden deneniyor…', true);
+          });
+        }
+
+        opts.forEach(function (b) {
+          b.addEventListener('click', function () {
+            if (!current || sending) return;
+            var id = b.dataset.id;
+            var prev = mine;
+            mine = id;
+            render();
+            sending = true;
+            rpc('eleme_vote', { p_poll: current.id, p_voter: voter, p_option: id, p_jury: jury || null })
+              .then(function (r) {
+                if (r && r.ok) {
+                  setMsg(r.jury ? 'Jüri oyun alındı.' : 'Oyun alındı. Değiştirmek için diğerine dokun.');
+                  if (navigator.vibrate) navigator.vibrate(25);
+                } else {
+                  mine = prev;
+                  var e = r && r.error;
+                  setMsg(e === 'kapali' ? 'Bu oylama kapandı.' : e === 'juri' ? 'Jüri kodu geçersiz.' : 'Oy kaydedilemedi.', true);
+                  if (e === 'kapali') refresh();
+                }
+              })
+              .catch(function () {
+                mine = prev;
+                setMsg('Bağlantı sorunu: oy gönderilemedi, tekrar dene.', true);
+              })
+              .then(function () {
+                sending = false;
+                render();
+              });
+          });
+        });
+
+        refresh();
+        setInterval(function () {
+          if (!document.hidden) refresh();
+        }, 2000);
+        document.addEventListener('visibilitychange', function () {
+          if (!document.hidden) refresh();
+        });
+      })();
+    </script>
+  </body>
+</html>

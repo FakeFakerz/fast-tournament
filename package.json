@@ -1,0 +1,15 @@
+{
+  "name": "kapisma",
+  "version": "1.0.0",
+  "description": "Sahne için açık kaynak eleme (bracket) oylama sistemi: istediğiniz sayıda aday, görsel ve video, telefondan kumanda, online seyirci oylaması.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": ["bracket", "tournament", "voting", "eleme", "oylama", "turnuva"]
+}

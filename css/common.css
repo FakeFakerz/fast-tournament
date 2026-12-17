@@ -1,0 +1,56 @@
+/* Ortak renkler ve yazı tipleri. İnternet gerekmez: sistem yazı tipleri kullanılır. */
+:root {
+  --bg: #07090d;
+  --bg-2: #10141c;
+  --bg-3: #1a202b;
+  --line: #2a3140;
+  --text: #f4f5f7;
+  --text-2: #b6bdc9;
+  --text-3: #7c8595;
+  /* Kazanan için tek vurgu rengi */
+  --accent: #ffc53d;
+  --accent-ink: #1a1200;
+  --danger: #ff6b6b;
+  --font: "Segoe UI", "Segoe UI Variable", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
+  --font-display: "Segoe UI", "Segoe UI Variable Display", system-ui, -apple-system, "Helvetica Neue", Roboto, Arial, sans-serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.fatal {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 40px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 22px;
+  line-height: 1.5;
+  text-align: center;
+  white-space: pre-line;
+  z-index: 1000;
+}
+.fatal code {
+  background: var(--bg-3);
+  padding: 2px 8px;
+  border-radius: 6px;
+}

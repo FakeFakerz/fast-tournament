@@ -1,0 +1,7 @@
+{
+  "url": "https://BURAYA-PROJE-ID.supabase.co",
+  "key": "sb_publishable_BURAYA_ANAHTAR",
+  "secret": "supabase/schema.sql içinde belirlediğiniz gizli anahtar",
+  "juryCode": "supabase/schema.sql içinde belirlediğiniz jüri kodu",
+  "page": "https://KULLANICI.github.io/kapisma/"
+}

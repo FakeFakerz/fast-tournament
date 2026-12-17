@@ -1,0 +1,18 @@
+# Kendi turnuvanız ve canlı durum (depoya girmesin)
+data/tournament.json
+data/tournament.yedek.json
+data/tournament.json.tmp
+data/.canli-durum.json
+
+# Gizli: online oylama anahtarı
+data/.oylama.json
+
+# Yüklenen medya dosyaları (örnekler hariç)
+media/*
+!media/ornek/
+!media/.gitkeep
+
+node_modules/
+.DS_Store
+Thumbs.db
+*.log

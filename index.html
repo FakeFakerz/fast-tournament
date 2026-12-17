@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sahne · Kapışma</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/stage.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="stage">
+        <!-- Maç ekranı -->
+        <section id="matchView" class="view match" aria-live="polite">
+          <div class="half side-a" data-side="a">
+            <div class="art"><img class="art-blur" alt="" aria-hidden="true" /><img class="art-img" alt="" /></div>
+            <div class="bg"></div>
+            <div class="shade"></div>
+            <div class="content">
+              <h2 class="name"></h2>
+              <img class="game-logo" alt="" />
+              <div class="win-banner">Tura çıktı</div>
+              <div class="votes">
+                <div class="votes-row"><span class="score"></span><span class="detail"></span></div>
+                <div class="bar"><i></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="half side-b" data-side="b">
+            <div class="art"><img class="art-blur" alt="" aria-hidden="true" /><img class="art-img" alt="" /></div>
+            <div class="bg"></div>
+            <div class="shade"></div>
+            <div class="content">
+              <h2 class="name"></h2>
+              <img class="game-logo" alt="" />
+              <div class="win-banner">Tura çıktı</div>
+              <div class="votes">
+                <div class="votes-row"><span class="score"></span><span class="detail"></span></div>
+                <div class="bar"><i></i></div>
+              </div>
+            </div>
+          </div>
+          <div class="divider"></div>
+          <div class="vs">VS</div>
+          <div class="meta">
+            <div class="meta-line"></div>
+            <div class="meta-theme"></div>
+          </div>
+        </section>
+
+        <!-- Eleme ağacı -->
+        <section id="bracketView" class="view bracket hidden"></section>
+
+        <!-- Seyirci oylaması QR ekranı (Q) -->
+        <section id="qrView" class="view qrscreen hidden">
+          <div class="qr-wrap">
+            <div class="qr-text">
+              <div class="qr-kicker">Seyirci oylaması</div>
+              <h1>Telefonunla okut,<br />oyunu ver</h1>
+              <ol>
+                <li>Kameranı QR koda tut</li>
+                <li>Açılan sayfayı kapatma</li>
+                <li>Her maçta favorine dokun</li>
+              </ol>
+              <div class="qr-url"></div>
+              <div class="qr-now"></div>
+            </div>
+            <div class="qr-code"><img alt="Oylama sayfasının QR kodu" /></div>
+          </div>
+        </section>
+
+        <!-- Şampiyon -->
+        <section id="championView" class="view champion hidden">
+          <div class="art"><img class="art-blur" alt="" aria-hidden="true" /><img class="art-img" alt="" /></div>
+          <div class="bg"></div>
+          <div class="shade"></div>
+          <div class="champ-label">Şampiyon</div>
+          <h1 class="champ-name"></h1>
+          <img class="champ-logo" alt="" />
+          <canvas class="confetti" width="1920" height="1080"></canvas>
+        </section>
+
+        <img class="logo hidden" alt="" />
+
+        <!-- Online oylama: QR + oy sayısı (oylama açıkken) -->
+        <div id="voteBadge" class="vote-badge hidden">
+          <img class="vb-qr" alt="" />
+          <div class="vb-count">0 oy</div>
+        </div>
+
+        <!-- Oy sonucu giriş kutusu (V) -->
+        <div id="voteBox" class="modal hidden" role="dialog" aria-label="Oy sonucu">
+          <h2 id="voteTitle">Oy sonucu</h2>
+          <div class="vote-grid">
+            <div class="game" id="voteGameA"></div>
+            <div class="game" id="voteGameB"></div>
+            <div>
+              <label>Seyirci % <input id="audA" type="text" inputmode="decimal" autocomplete="off" /></label>
+              <label>Jüri oyu <input id="juryA" type="text" inputmode="numeric" autocomplete="off" /></label>
+            </div>
+            <div>
+              <label>Seyirci % <input id="audB" type="text" inputmode="decimal" autocomplete="off" /></label>
+              <label>Jüri oyu <input id="juryB" type="text" inputmode="numeric" autocomplete="off" /></label>
+            </div>
+          </div>
+          <div class="vote-result" id="voteResult"></div>
+          <div class="hint">
+            <kbd>Enter</kbd> kaydet ve çubukları göster · <kbd>Ctrl</kbd>+<kbd>Enter</kbd> kaydet ve kazananı onayla ·
+            <kbd>Esc</kbd> kapat · <kbd>L</kbd> canlı oyları al
+          </div>
+        </div>
+
+        <!-- Kısayol yardımı (H) -->
+        <div id="help" class="modal help hidden" role="dialog" aria-label="Kısayollar">
+          <h2>Kısayollar</h2>
+          <table>
+            <tr><td><kbd>←</kbd></td><td>A'yı kazanan olarak işaretle</td></tr>
+            <tr><td><kbd>→</kbd></td><td>B'yi kazanan olarak işaretle</td></tr>
+            <tr><td><kbd>Boşluk</kbd> / <kbd>Enter</kbd></td><td>Sonraki maça geç</td></tr>
+            <tr><td><kbd>Backspace</kbd></td><td>Önceki maça dön</td></tr>
+            <tr><td><kbd>U</kbd></td><td>Son işaretlemeyi geri al</td></tr>
+            <tr><td><kbd>B</kbd></td><td>Eleme ağacını aç/kapat</td></tr>
+            <tr><td><kbd>Q</kbd></td><td>Oylama QR ekranını aç/kapat</td></tr>
+            <tr><td><kbd>V</kbd></td><td>Oy sonucu giriş kutusu</td></tr>
+            <tr><td><kbd>M</kbd></td><td>Video sesi aç/kapat</td></tr>
+            <tr><td><kbd>F</kbd></td><td>Tam ekran</td></tr>
+            <tr><td><kbd>C</kbd></td><td>Kontrol panelini ayrı pencerede aç</td></tr>
+            <tr><td><kbd>H</kbd></td><td>Bu yardımı aç/kapat</td></tr>
+          </table>
+        </div>
+
+        <div id="toast" class="toast"></div>
+      </div>
+    </div>
+
+    <script src="js/bracket.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/bracket-view.js"></script>
+    <script src="js/stage.js"></script>
+  </body>
+</html>

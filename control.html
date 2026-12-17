@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kontrol paneli · Kapışma</title>
+    <link rel="stylesheet" href="css/common.css" />
+    <link rel="stylesheet" href="css/control.css" />
+  </head>
+  <body>
+    <header class="top">
+      <div class="brand">
+        <h1 id="title">Kontrol paneli</h1>
+        <span id="stageStatus" class="pill">Sahne aranıyor…</span>
+        <span id="progress" class="pill"></span>
+        <span id="phoneInfo" class="pill phone hidden"></span>
+      </div>
+      <div class="toolbar">
+        <button id="btnOpenStage" title="Sahne penceresini aç">Sahneyi aç</button>
+        <a class="btn" href="duzenle.html" target="kapisma-duzenle" title="Adayları, görselleri ve videoları düzenle">Düzenle</a>
+        <span class="sep"></span>
+        <button id="btnPrev" title="Backspace">◀ Önceki</button>
+        <button id="btnNext" title="Boşluk / Enter">Sonraki ▶</button>
+        <span class="sep"></span>
+        <div class="seg" role="group" aria-label="Sahne ekranı">
+          <button data-view="match">Maç</button>
+          <button data-view="bracket" title="B">Ağaç</button>
+          <button data-view="champion">Şampiyon</button>
+          <button data-view="qr" title="Q">Oylama QR</button>
+        </div>
+        <span class="sep"></span>
+        <button id="btnUndo" title="U">↶ Geri al</button>
+        <button id="btnMute" title="M">Ses</button>
+        <span class="sep"></span>
+        <button id="btnExportJson">Sonuçları dışa aktar · JSON</button>
+        <button id="btnExportCsv">CSV</button>
+        <button id="btnExportArt" title="Panelden yapılan kadraj ayarlarını turnuva dosyasına kalıcı olarak yazar">Görsel ayarlarını kaydet</button>
+        <span class="sep"></span>
+        <button id="btnReset" class="danger">Turnuvayı sıfırla</button>
+      </div>
+    </header>
+
+    <main class="layout">
+      <section class="list" id="matchList" aria-label="Maçlar"></section>
+
+      <section class="editor" id="editor" aria-label="Seçili maç">
+        <div class="ed-head">
+          <div>
+            <div class="ed-kicker" id="edKicker"></div>
+            <h2 id="edTitle"></h2>
+            <div class="ed-theme" id="edTheme"></div>
+          </div>
+          <button id="btnShow" class="primary-outline">Sahnede aç</button>
+        </div>
+
+        <div class="sides">
+          <div class="side" data-side="a">
+            <div class="thumb"><img alt="" /><span class="thumb-fallback"></span></div>
+            <div class="side-body">
+              <div class="side-label">Aday A <kbd>←</kbd></div>
+              <div class="side-name"></div>
+              <label>Seyirci % <input data-field="audA" type="text" inputmode="decimal" autocomplete="off" /></label>
+              <label>Jüri oyu <input data-field="juryA" type="text" inputmode="numeric" autocomplete="off" /></label>
+              <button class="pick" data-pick="a">A kazandı</button>
+            </div>
+            <div class="art-ctl">
+              <div class="art-head">Sahnedeki görsel <button class="art-reset" type="button">Sıfırla</button></div>
+              <label>Yatay <input type="range" data-art="x" min="0" max="100" step="1" /></label>
+              <label>Dikey <input type="range" data-art="y" min="0" max="100" step="1" /></label>
+              <label>Yakınlaştır <input type="range" data-art="zoom" min="100" max="250" step="5" /></label>
+            </div>
+          </div>
+          <div class="side" data-side="b">
+            <div class="thumb"><img alt="" /><span class="thumb-fallback"></span></div>
+            <div class="side-body">
+              <div class="side-label">Aday B <kbd>→</kbd></div>
+              <div class="side-name"></div>
+              <label>Seyirci % <input data-field="audB" type="text" inputmode="decimal" autocomplete="off" /></label>
+              <label>Jüri oyu <input data-field="juryB" type="text" inputmode="numeric" autocomplete="off" /></label>
+              <button class="pick" data-pick="b">B kazandı</button>
+            </div>
+            <div class="art-ctl">
+              <div class="art-head">Sahnedeki görsel <button class="art-reset" type="button">Sıfırla</button></div>
+              <label>Yatay <input type="range" data-art="x" min="0" max="100" step="1" /></label>
+              <label>Dikey <input type="range" data-art="y" min="0" max="100" step="1" /></label>
+              <label>Yakınlaştır <input type="range" data-art="zoom" min="100" max="250" step="5" /></label>
+            </div>
+          </div>
+        </div>
+
+        <div class="calc" id="calc"></div>
+
+        <div class="ed-actions">
+          <button id="btnLive" title="Online oylamadaki canlı sonuçları alanlara doldurur">Canlı oyları al</button>
+          <button id="btnSaveVotes">Oyları kaydet · sahnede göster</button>
+          <button id="btnConfirm" class="primary">Kazananı onayla</button>
+          <button id="btnClear" class="danger-outline">Sonucu temizle</button>
+        </div>
+
+        <div class="ed-status" id="edLive"></div>
+        <div class="ed-status" id="edStatus"></div>
+
+        <details class="keys">
+          <summary>Klavye kısayolları (panel penceresi seçiliyken de çalışır)</summary>
+          <p>
+            <kbd>←</kbd>/<kbd>→</kbd> sahnedeki maçta A/B kazandı · <kbd>Boşluk</kbd>/<kbd>Enter</kbd> sonraki maç ·
+            <kbd>Backspace</kbd> önceki maç · <kbd>U</kbd> geri al · <kbd>B</kbd> eleme ağacı · <kbd>V</kbd> oy girişi ·
+            <kbd>M</kbd> ses
+          </p>
+          <p>Kurallar: Puan = (seyirci % + jüri %) / 2. Jüri sayısı tek olmalı (3 ya da 5). Beraberlikte jüri oyu kazanır.</p>
+        </details>
+
+        <ol class="log" id="log" aria-label="Son işlemler"></ol>
+      </section>
+    </main>
+
+    <script src="js/bracket.js"></script>
+    <script src="js/store.js"></script>
+    <script src="js/actions.js"></script>
+    <script src="js/media.js"></script>
+    <script src="js/control.js"></script>
+  </body>
+</html>

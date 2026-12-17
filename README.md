@@ -142,9 +142,9 @@ fills the vote fields with the live result. It uses a free [Supabase](https://su
    (*jury code*) at the bottom of [`supabase/schema.sql`](supabase/schema.sql) with your own random values, then run the whole file.
 2. **Audience page:** put your Supabase URL and **publishable** key (Project Settings → API) into
    [`oylama-sayfasi/config.js`](oylama-sayfasi/config.example.js). This key is public by design; never put the secret key there.
-3. **Publish it:** push the repository to GitHub and choose **Settings → Pages → Source: GitHub Actions**. The
-   `oylama-sayfasi/` folder is published at `https://<user>.github.io/kapisma/`
-   (workflow: `.github/workflows/oylama-sayfasi.yml`). Any other static hosting works too: upload the folder as is.
+3. **Publish it:** push the repository to GitHub, choose **Settings → Pages → Source: GitHub Actions**, then run
+   **Actions → Oylama sayfası (GitHub Pages) → Run workflow** (run it again whenever you change `config.js`). The
+   `oylama-sayfasi/` folder is published at `https://<user>.github.io/kapisma/`. Any other static hosting works too: upload the folder as is.
 4. **Stage computer:** copy [`data/oylama.example.json`](data/oylama.example.json) to `data/.oylama.json` and fill it in
    (`url`, publishable `key`, `secret`, `juryCode`, page address `page`). This file is secret: it is git-ignored and the
    server never serves it.

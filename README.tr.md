@@ -132,8 +132,9 @@ Altyapı olarak ücretsiz bir [Supabase](https://supabase.com) projesi kullanıl
    altındaki `GİZLİ_ANAHTAR` ve `JÜRİ_KODU` değerlerini kendi rastgele değerlerinizle değiştirip tamamını çalıştırın.
 2. **Seyirci sayfası:** [`oylama-sayfasi/config.js`](oylama-sayfasi/config.example.js) dosyasına Supabase adresinizi ve
    **publishable** anahtarınızı yazın (Project Settings → API). Bu anahtar herkese açıktır; gizli anahtarı buraya yazmayın.
-3. **Yayınlama:** Depoyu GitHub'a gönderin, **Settings → Pages → Source: GitHub Actions** seçin. `oylama-sayfasi/`
-   klasörü `https://KULLANICI.github.io/kapisma/` adresinde yayınlanır (iş akışı: `.github/workflows/oylama-sayfasi.yml`).
+3. **Yayınlama:** Depoyu GitHub'a gönderin, **Settings → Pages → Source: GitHub Actions** seçin, sonra
+   **Actions → Oylama sayfası (GitHub Pages) → Run workflow** ile çalıştırın (`config.js`'i her değiştirdiğinizde tekrar).
+   `oylama-sayfasi/` klasörü `https://KULLANICI.github.io/kapisma/` adresinde yayınlanır.
    Başka bir statik barındırma da olur: klasörü olduğu gibi yükleyin.
 4. **Sahne bilgisayarı:** [`data/oylama.example.json`](data/oylama.example.json) dosyasını `data/.oylama.json` adıyla
    kopyalayıp doldurun (`url`, publishable `key`, `secret`, `juryCode`, sayfa adresi `page`). Bu dosya gizlidir,

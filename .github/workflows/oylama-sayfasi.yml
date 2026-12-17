@@ -1,12 +1,15 @@
 # Seyirci oylama sayfasını (oylama-sayfasi/) GitHub Pages'e yayınlar.
-# Kurulum: Depo → Settings → Pages → Source: "GitHub Actions".
-# Sayfa adresi: https://<kullanıcı>.github.io/<depo>/
+# Publishes the audience voting page (oylama-sayfasi/) to GitHub Pages.
+#
+# 1. Settings → Pages → Source: "GitHub Actions"
+# 2. Actions → "Oylama sayfası (GitHub Pages)" → Run workflow
+# Sayfa adresi / page address: https://<kullanıcı>.github.io/<depo>/
+#
+# Pages açık olmayan depolarda (ör. yeni fork'lar) hata vermesin diye yalnızca elle çalışır.
+# Runs only manually so that repositories without Pages (e.g. fresh forks) don't fail.
 name: Oylama sayfası (GitHub Pages)
 
 on:
-  push:
-    branches: [main]
-    paths: ['oylama-sayfasi/**', '.github/workflows/oylama-sayfasi.yml']
   workflow_dispatch:
 
 permissions:

@@ -11,11 +11,11 @@
 (function () {
   'use strict';
 
-  const STORAGE_KEY = 'kapisma:state:v1';
+  const STORAGE_KEY = 'fast-tournament:state:v1';
   // Görsel ayarları (konum/yakınlaştırma) turnuvadan ayrı tutulur: sıfırlama bunları silmez.
-  const ART_KEY = 'kapisma:art:v1';
-  const PIN_KEY = 'kapisma:pin';
-  const CHANNEL = 'kapisma';
+  const ART_KEY = 'fast-tournament:art:v1';
+  const PIN_KEY = 'fast-tournament:pin';
+  const CHANNEL = 'fast-tournament';
   // Turnuva dosyası: önce kendi turnuvanız, yoksa depodaki örnek
   const DATA_FILES = ['data/tournament.json', 'data/ornek-turnuva.json'];
   const instanceId = Math.random().toString(36).slice(2);

@@ -1,6 +1,6 @@
 #!/bin/sh
-# Kapışma sunucusunu başlatır (macOS / Linux). Kapatmak için Ctrl+C.
-# Starts the Kapışma server and opens the editor (macOS / Linux). Ctrl+C to stop.
+# Fast Tournament sunucusunu başlatır (macOS / Linux). Kapatmak için Ctrl+C.
+# Starts the Fast Tournament server and opens the editor (macOS / Linux). Ctrl+C to stop.
 cd "$(dirname "$0")" || exit 1
 if ! command -v node >/dev/null 2>&1; then
   echo "Node.js bulunamadı / Node.js not found: https://nodejs.org"

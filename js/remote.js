@@ -24,7 +24,7 @@
   }
   const T = Store.T;
   I18n.switcher($('[data-lang-switch]'));
-  document.title = t('rem.docTitle', { title: T.title || 'Kapışma' });
+  document.title = t('rem.docTitle', { title: T.title || 'Fast Tournament' });
   let armed = null; // { side, id, timer }
   let lastPong = 0;
   let stageInfo = null;

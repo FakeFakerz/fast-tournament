@@ -13,7 +13,7 @@
   'use strict';
 
   const $ = (s, root = document) => root.querySelector(s);
-  const PIN_KEY = 'kapisma:pin';
+  const PIN_KEY = 'fast-tournament:pin';
   const MEDIA_FIELDS = [
     { key: 'image', label: 'ed.image', accept: 'image/*', kind: 'image' },
     { key: 'video', label: 'ed.video', accept: 'video/mp4,video/webm,video/*', kind: 'video' },

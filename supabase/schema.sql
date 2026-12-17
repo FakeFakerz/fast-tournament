@@ -1,4 +1,4 @@
--- Kapışma · online seyirci oylaması için Supabase şeması
+-- Fast Tournament · online seyirci oylaması için Supabase şeması
 --
 -- Kurulum: Supabase'de yeni bir proje açın → SQL Editor → bu dosyanın tamamını yapıştırıp çalıştırın.
 -- ÖNCE en alttaki iki değeri (GİZLİ_ANAHTAR ve JÜRİ_KODU) kendi rastgele değerlerinizle değiştirin.
@@ -10,7 +10,7 @@
 --    data/.oylama.json içinde durur). Jüri oyu jüri kodu ister.
 --  - Her cihaz her oylamada bir oy verir; oylama açıkken oyunu değiştirebilir.
 --
--- EN · Supabase schema for Kapışma online audience voting
+-- EN · Supabase schema for Fast Tournament online audience voting
 -- Setup: create a Supabase project → SQL Editor → paste and run this whole file.
 -- FIRST replace the two values at the bottom (GİZLİ_ANAHTAR = secret key, JÜRİ_KODU = jury code)
 -- with your own random values. The unchanged placeholders are always rejected.

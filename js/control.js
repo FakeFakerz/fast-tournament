@@ -19,7 +19,7 @@
   }
   const T = Store.T;
   const t = I18n.t;
-  document.title = t('ctl.docTitle', { title: T.title || 'Kapışma' });
+  document.title = t('ctl.docTitle', { title: T.title || 'Fast Tournament' });
   $('#title').textContent = document.title;
   I18n.switcher($('[data-lang-switch]'));
 
@@ -351,7 +351,7 @@
   $('#btnMute').addEventListener('click', () => Store.send('mute'));
   $$('.seg [data-view]').forEach((b) => b.addEventListener('click', () => Actions.setView(b.dataset.view)));
   $('#btnOpenStage').addEventListener('click', () => {
-    const w = window.open('index.html', 'kapisma-sahne');
+    const w = window.open('index.html', 'fast-tournament-sahne');
     if (!w) log(t('ctl.popupBlocked'), true);
   });
   $('#btnExportJson').addEventListener('click', () => {

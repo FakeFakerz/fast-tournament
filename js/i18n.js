@@ -13,7 +13,7 @@
 (function () {
   'use strict';
 
-  const KEY = 'kapisma:lang';
+  const KEY = 'fast-tournament:lang';
 
   const DICT = {
     tr: {
@@ -236,7 +236,7 @@
       'store.noData': 'Turnuva dosyası bulunamadı.',
 
       // Düzenleme sayfası
-      'ed.docTitle': 'Düzenle · Kapışma',
+      'ed.docTitle': 'Düzenle · Fast Tournament',
       'ed.heading': 'Turnuvayı düzenle',
       'ed.stage': 'Sahne',
       'ed.import': 'JSON aç',
@@ -558,7 +558,7 @@
       'store.badJson': '{file} is not valid JSON: {err}',
       'store.noData': 'Tournament file not found.',
 
-      'ed.docTitle': 'Edit · Kapışma',
+      'ed.docTitle': 'Edit · Fast Tournament',
       'ed.heading': 'Edit tournament',
       'ed.stage': 'Stage',
       'ed.import': 'Open JSON',

@@ -1,4 +1,4 @@
-# Kapışma
+# Fast Tournament
 
 🇬🇧 [English](README.md) · 🇹🇷 **Türkçe**
 

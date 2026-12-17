@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#07090d" />
-    <title>Oylama · Kapışma</title>
+    <title>Oylama · Fast Tournament</title>
     <style>
       :root {
         --bg: #07090d;
@@ -173,7 +173,7 @@
         // Ayarlar config.js dosyasında (config.example.js'i kopyalayın).
         // Supabase "publishable" anahtarı tarayıcıda kullanılmak üzere herkese açık anahtardır.
         // Oylama açma/kapatma ve sonuçlar ayrı bir gizli anahtar ister (yalnızca sahnedeki bilgisayarda).
-        var CFG = window.KAPISMA_OYLAMA || {};
+        var CFG = window.FAST_TOURNAMENT_VOTING || {};
         var URL_ = String(CFG.supabaseUrl || '').replace(/\/$/, '');
         var KEY = CFG.supabaseKey || '';
 
@@ -228,11 +228,11 @@
         // Jüri: ?juri=KOD ile açılan bağlantı bu cihazı jüri yapar
         var q = new URLSearchParams(location.search);
         if (q.get('juri')) {
-          set('kapisma-jury', q.get('juri'));
+          set('fast-tournament-jury', q.get('juri'));
           history.replaceState(null, '', location.pathname);
         }
-        var jury = get('kapisma-jury') || '';
-        var voterKey = jury ? 'kapisma-voter-jury' : 'kapisma-voter';
+        var jury = get('fast-tournament-jury') || '';
+        var voterKey = jury ? 'fast-tournament-voter-jury' : 'fast-tournament-voter';
         var voter = get(voterKey);
         if (!voter) { voter = (jury ? 'j' : 'a') + rid(); set(voterKey, voter); }
         $('#jury').classList.toggle('hidden', !jury);

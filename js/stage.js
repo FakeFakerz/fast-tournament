@@ -54,7 +54,7 @@
   }
   T = Store.T;
   const t = I18n.t;
-  document.title = t('stage.docTitle', { title: T.title || 'Kapışma' });
+  document.title = t('stage.docTitle', { title: T.title || 'Fast Tournament' });
   // Başlatma dosyanın sonunda (start): aşağıdaki sabitler önce tanımlanmalı.
 
   // ---------- Durum değişiklikleri ----------
@@ -566,7 +566,7 @@
   }
 
   function openControl() {
-    const w = window.open('control.html', 'kapisma-kontrol', 'width=1400,height=900');
+    const w = window.open('control.html', 'fast-tournament-kontrol', 'width=1400,height=900');
     if (!w) toast(t('stage.popupBlocked'));
   }
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * server.js — Kapışma yerel sunucusu.
+ * server.js — Fast Tournament yerel sunucusu.
  *
  *   node server.js                  (varsayılan port 3000)
  *   PORT=8080 node server.js        (Windows: set PORT=8080 && node server.js)
@@ -640,7 +640,7 @@ server.listen({ port: PORT, host: '::', ipv6Only: false }, () => {
       return { file: null };
     }
   })();
-  console.log('\n  Kapışma · eleme oylama sunucusu çalışıyor\n');
+  console.log('\n  Fast Tournament · eleme oylama sunucusu çalışıyor\n');
   console.log(`  Sahne          http://localhost:${PORT}/`);
   console.log(`  Kontrol paneli http://localhost:${PORT}/control.html`);
   console.log(`  Düzenleme      http://localhost:${PORT}/duzenle.html`);

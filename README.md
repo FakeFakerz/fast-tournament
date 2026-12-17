@@ -1,12 +1,10 @@
-# Kapışma
+# Fast Tournament
 
 🇬🇧 **English** · 🇹🇷 [Türkçe](README.tr.md)
 
 **An open-source tournament bracket voting system for live events.** Pit movies, games, songs, dishes, projects…
 anything you like against each other in head-to-head matches: a big match screen on the projector, an operator
 control panel, a phone remote and optional online audience voting.
-
-*"Kapışma" is Turkish for "showdown".*
 
 - **Any number of entries** (2–256). If the count is not a power of two, the missing slots become **byes** automatically.
 - **Built-in editor:** add and reorder entries, **upload images / videos / logos**, drag & drop, media library.
